@@ -35,9 +35,7 @@ const register = async (req, res, next) => {
       email: String(email).toLowerCase().trim(),
       password: String(password),
       targetRole: targetRole ? String(targetRole).trim() : "",
-      preferredModel: preferredModel
-        ? String(preferredModel).trim()
-        : process.env.OLLAMA_MODEL || "qwen2.5:7b",
+      preferredModel: preferredModel ? String(preferredModel).trim() : "",
     });
 
     const token = signToken(user._id);

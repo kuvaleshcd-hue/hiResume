@@ -24,7 +24,7 @@ const userSchema = new mongoose.Schema(
     },
     preferredModel: {
       type: String,
-      default: process.env.OLLAMA_MODEL || "qwen2.5:7b",
+      default: "",
       trim: true,
     },
     targetRole: {

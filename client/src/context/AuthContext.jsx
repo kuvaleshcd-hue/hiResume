@@ -8,7 +8,8 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [aiStatus, setAiStatus] = useState({
     available: false,
-    defaultModel: "qwen2.5:7b",
+    provider: "ollama",
+    defaultModel: "",
     hasDefaultModel: false,
     models: [],
     checking: true,

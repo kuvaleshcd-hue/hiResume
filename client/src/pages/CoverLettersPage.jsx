@@ -370,7 +370,7 @@ export default function CoverLettersPage() {
               value={jobDescription}
               onChange={(e) => setJobDescription(e.target.value)}
               className="field-input min-h-32 text-xs"
-              placeholder="Paste role details so Qwen connects your exact achievements..."
+              placeholder="Paste role details so AI connects your exact achievements..."
             />
           </div>
 
@@ -380,7 +380,7 @@ export default function CoverLettersPage() {
             className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand)] px-4 py-2.5 text-sm font-semibold text-[var(--brand-contrast)] hover:bg-[var(--brand-hover)] disabled:opacity-60"
           >
             <Wand2 className="h-4 w-4" aria-hidden="true" />
-            <span>{generating ? "Writing with Qwen..." : "Generate Cover Letter"}</span>
+            <span>{generating ? "Writing Cover Letter..." : "Generate Cover Letter"}</span>
           </button>
         </form>
 

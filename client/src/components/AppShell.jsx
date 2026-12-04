@@ -99,7 +99,16 @@ export default function AppShell() {
     { to: "/settings", label: "Settings", icon: Settings },
   ];
 
-  const activeModel = user?.preferredModel || aiStatus.defaultModel || "qwen2.5:7b";
+  const isGemini = aiStatus.provider === "gemini";
+  const providerLabel = isGemini ? "Gemini" : "Ollama";
+  const activeModel =
+    (isGemini
+      ? /^gemini-/i.test(user?.preferredModel || "")
+        ? user.preferredModel
+        : aiStatus.defaultModel
+      : user?.preferredModel && !/^gemini-/i.test(user.preferredModel)
+        ? user.preferredModel
+        : aiStatus.defaultModel) || (isGemini ? "gemini-2.5-flash" : "qwen2.5:7b");
 
   const isBuilderRoute = location.pathname.startsWith("/builder");
 
@@ -121,13 +130,13 @@ export default function AppShell() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-base font-bold tracking-tight">Resux Local</span>
+                <span className="text-base font-bold tracking-tight">Resux</span>
                 <span className="rounded-full bg-[var(--brand-soft)] px-2 py-0.5 text-xs font-semibold text-[var(--brand)]">
-                  MERN + Ollama
+                  MERN + {providerLabel}
                 </span>
               </div>
               <p className="text-xs text-[var(--text-secondary)]">
-                Private Local AI Resume Studio
+                AI Resume &amp; Career Studio
               </p>
             </div>
           </div>
@@ -156,7 +165,7 @@ export default function AppShell() {
             <button
               type="button"
               onClick={refreshAiStatus}
-              title="Refresh Ollama local connection"
+              title={`Refresh ${providerLabel} AI connection`}
               className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${
                 aiStatus.available
                   ? "border-emerald-600/25 bg-[var(--success-soft)] text-[var(--success)]"
@@ -165,7 +174,7 @@ export default function AppShell() {
             >
               <Cpu className="h-3.5 w-3.5" aria-hidden="true" />
               <span>
-                {aiStatus.available ? `Ollama: ${activeModel}` : "Ollama Offline"}
+                {aiStatus.available ? `${providerLabel}: ${activeModel}` : `${providerLabel} Offline`}
               </span>
             </button>
 
@@ -189,7 +198,7 @@ export default function AppShell() {
                 </div>
                 <div className="text-[11px] text-[var(--text-secondary)]">
                   <FileCheck2 className="mr-0.5 inline h-3 w-3" aria-hidden="true" />
-                  Local Workspace
+                  Cloud Workspace
                 </div>
               </div>
               <button

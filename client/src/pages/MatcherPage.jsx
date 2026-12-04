@@ -119,7 +119,7 @@ export default function MatcherPage() {
         </h1>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
           Compare your resume against any job posting to uncover missing ATS keywords and
-          tailor your summary with Qwen 2.5.
+          tailor your summary with AI.
         </p>
       </div>
 
@@ -220,7 +220,7 @@ export default function MatcherPage() {
             className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand)] px-4 py-2.5 text-sm font-semibold text-[var(--brand-contrast)] hover:bg-[var(--brand-hover)] disabled:opacity-60"
           >
             <Target className="h-4 w-4" aria-hidden="true" />
-            <span>{analyzing ? "Matching Keywords with Qwen..." : "Analyze Match"}</span>
+            <span>{analyzing ? "Matching Keywords..." : "Analyze Match"}</span>
           </button>
         </form>
 
@@ -243,7 +243,7 @@ export default function MatcherPage() {
                     {result.company ? ` — ${result.company}` : ""}
                   </h2>
                   <p className="text-xs text-[var(--text-secondary)]">
-                    Hybrid keyword + semantic Qwen 2.5 evaluation
+                    Hybrid keyword + semantic AI evaluation
                   </p>
                 </div>
                 <div className="rounded-xl bg-[var(--brand-soft)] px-4 py-2 text-center">

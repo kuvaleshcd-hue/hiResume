@@ -173,10 +173,10 @@ export default function DashboardPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            SmartResume Local Workspace
+            SmartResume AI Workspace
           </h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Build ATS resumes, import GitHub projects, run Qwen 2.5 reviews, match job
+            Build ATS resumes, import GitHub projects, run AI reviews, match job
             descriptions, and export PDFs.
           </p>
         </div>
@@ -260,11 +260,11 @@ export default function DashboardPage() {
 
         <div className="surface-card rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
           <div className="flex items-center justify-between text-xs font-medium text-[var(--text-secondary)]">
-            <span>Active Local LLM</span>
+            <span>Active AI Model</span>
             <Sparkles className="h-4 w-4 text-[var(--warning)]" aria-hidden="true" />
           </div>
           <div className="mt-2 truncate text-lg font-bold">
-            {user?.preferredModel || aiStatus.defaultModel || "qwen2.5:7b"}
+            {aiStatus.defaultModel || user?.preferredModel || "gemini-2.5-flash"}
           </div>
         </div>
       </section>
@@ -291,7 +291,7 @@ export default function DashboardPage() {
           <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-10 text-center">
             <h3 className="text-base font-semibold">No resumes created yet</h3>
             <p className="mx-auto mt-1 max-w-md text-sm text-[var(--text-secondary)]">
-              Let Qwen 2.5 generate a draft from your GitHub profile and background notes, or
+              Let AI generate a draft from your GitHub profile and background notes, or
               start from scratch with a blank resume.
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-3">
@@ -408,12 +408,12 @@ export default function DashboardPage() {
       <ModalDialog
         open={draftModalOpen}
         onClose={() => !generatingDraft && setDraftModalOpen(false)}
-        title="Generate AI Resume Draft (Ollama + GitHub)"
+        title="Generate AI Resume Draft (AI + GitHub)"
         lightDismiss={!generatingDraft}
       >
         <form onSubmit={handleGenerateDraft} className="space-y-4">
           <p className="text-xs text-[var(--text-secondary)]">
-            Optionally link your GitHub username or URL so Qwen 2.5 7B pulls your public
+            Optionally link your GitHub username or URL so AI pulls your public
             repositories and crafts a complete ATS-Friendly resume.
           </p>
 
@@ -509,7 +509,7 @@ export default function DashboardPage() {
               className="inline-flex items-center gap-2 rounded-lg bg-[var(--brand)] px-4 py-2 text-sm font-semibold text-[var(--brand-contrast)] hover:bg-[var(--brand-hover)] disabled:opacity-60"
             >
               <Wand2 className="h-4 w-4" aria-hidden="true" />
-              <span>{generatingDraft ? "Generating with Qwen..." : "Create Draft"}</span>
+              <span>{generatingDraft ? "Generating with AI..." : "Create Draft"}</span>
             </button>
           </div>
         </form>

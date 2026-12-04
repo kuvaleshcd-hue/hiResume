@@ -1,6 +1,6 @@
 const Resume = require("../models/Resume");
 const CoverLetter = require("../models/CoverLetter");
-const { checkOllamaHealth } = require("../services/ollamaService");
+const { checkAiHealth, getDefaultModel } = require("../services/aiService");
 const atsService = require("../services/atsService");
 
 const resolveResumeContext = async (req) => {
@@ -20,14 +20,11 @@ const resolveResumeContext = async (req) => {
 };
 
 const resolveModel = (req) =>
-  req.body?.model ||
-  req.user?.preferredModel ||
-  process.env.OLLAMA_MODEL ||
-  "qwen2.5:7b";
+  req.body?.model || req.user?.preferredModel || getDefaultModel();
 
 const getAiStatus = async (req, res, next) => {
   try {
-    const status = await checkOllamaHealth();
+    const status = await checkAiHealth();
     res.json(status);
   } catch (error) {
     next(error);

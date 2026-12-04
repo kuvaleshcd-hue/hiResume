@@ -2,13 +2,22 @@ const fs = require("fs");
 const puppeteer = require("puppeteer");
 
 const SYSTEM_CHROME_CANDIDATES = [
+  process.env.PUPPETEER_EXECUTABLE_PATH,
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   "/Applications/Chromium.app/Contents/MacOS/Chromium",
+  "/usr/bin/chromium",
   "/usr/bin/chromium-browser",
   "/usr/bin/google-chrome",
-];
+].filter(Boolean);
 
 function resolveExecutablePath() {
+  if (
+    process.env.PUPPETEER_EXECUTABLE_PATH &&
+    fs.existsSync(process.env.PUPPETEER_EXECUTABLE_PATH)
+  ) {
+    return process.env.PUPPETEER_EXECUTABLE_PATH;
+  }
+
   try {
     const bundled = puppeteer.executablePath();
     if (bundled && fs.existsSync(bundled)) {

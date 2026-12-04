@@ -10,12 +10,13 @@ const {
   generateCoverLetter,
 } = require("../controllers/aiController");
 const { protect } = require("../middleware/authMiddleware");
+const { aiLimiter } = require("../middleware/rateLimitMiddleware");
 
 const router = express.Router();
 
 router.get("/status", getAiStatus);
 
-router.use(protect);
+router.use(protect, aiLimiter);
 router.post("/summary", generateSummary);
 router.post("/bullets", enhanceBullets);
 router.post("/skills", suggestSkills);

@@ -1,4 +1,4 @@
-const { generateChat, generateJson } = require("./ollamaService");
+const { generateChat, generateJson } = require("./aiService");
 const { fetchGitHubContext } = require("./githubService");
 const { clampScore, sanitizeStringArray } = require("../utils/jsonHelper");
 

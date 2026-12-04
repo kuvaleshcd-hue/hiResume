@@ -628,7 +628,7 @@ export default function BuilderPage() {
                 {summaryAlternatives.length > 0 && (
                   <div className="space-y-2">
                     <h2 className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-                      Alternative Qwen Variations (Click to Apply)
+                      Alternative AI Variations (Click to Apply)
                     </h2>
                     {summaryAlternatives.map((alt, i) => (
                       <button
@@ -777,7 +777,7 @@ export default function BuilderPage() {
 
                     <div>
                       <label htmlFor={`exp-notes-${idx}`} className="mb-1 block text-xs font-medium">
-                        Rough achievement notes for Qwen (optional)
+                        Rough achievement notes for AI (optional)
                       </label>
                       <div className="flex gap-2">
                         <input
@@ -1443,8 +1443,7 @@ export default function BuilderPage() {
                     <div>
                       <h2 className="text-sm font-bold">AI Resume Score</h2>
                       <p className="text-xs text-[var(--text-secondary)]">
-                        Evaluates Relevance, Readability, Structure, and Completeness via Qwen
-                        2.5.
+                        Evaluates Relevance, Readability, Structure, and Completeness with AI.
                       </p>
                     </div>
                     <button

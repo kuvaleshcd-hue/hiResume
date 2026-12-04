@@ -14,11 +14,16 @@ function readThemePref() {
 
 export default function SettingsPage() {
   const { user, aiStatus, refreshAiStatus, updatePreferences } = useAuth();
+  const isGemini = aiStatus.provider === "gemini";
+  const providerLabel = isGemini ? "Gemini Cloud AI" : "Local Ollama";
+
+  const resolvedDefaultModel =
+    aiStatus.defaultModel || (isGemini ? "gemini-2.5-flash" : "qwen2.5:7b");
 
   const [name, setName] = useState(user?.name || "");
   const [targetRole, setTargetRole] = useState(user?.targetRole || "");
   const [preferredModel, setPreferredModel] = useState(
-    user?.preferredModel || aiStatus.defaultModel || "qwen2.5:7b"
+    user?.preferredModel || resolvedDefaultModel
   );
   const [themePref, setThemePref] = useState(readThemePref);
   const [systemDark, setSystemDark] = useState(() =>
@@ -68,8 +73,9 @@ export default function SettingsPage() {
 
   const availableModels = Array.from(
     new Set([
-      "qwen2.5:7b",
-      "qwen2.5:3b",
+      ...(isGemini
+        ? ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash"]
+        : ["qwen2.5:7b", "qwen2.5:3b"]),
       ...(aiStatus.models || []).map((m) => m.name),
     ])
   );
@@ -78,10 +84,10 @@ export default function SettingsPage() {
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-          Workspace &amp; Ollama Settings
+          Workspace &amp; AI Settings
         </h1>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          Manage your local Ollama model selection, profile defaults, and appearance.
+          Manage your {providerLabel} model selection, profile defaults, and appearance.
         </p>
       </div>
 
@@ -111,9 +117,9 @@ export default function SettingsPage() {
               <Cpu className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <h2 className="text-base font-bold">Local Ollama Connection</h2>
+              <h2 className="text-base font-bold">{providerLabel} Connection</h2>
               <p className="text-xs text-[var(--text-secondary)]">
-                Endpoint: {aiStatus.baseUrl || "http://127.0.0.1:11434"}
+                Endpoint: {aiStatus.baseUrl || (isGemini ? "Google Gemini API" : "http://127.0.0.1:11434")}
               </p>
             </div>
           </div>
@@ -124,7 +130,7 @@ export default function SettingsPage() {
             className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-semibold hover:bg-[var(--bg-muted)]"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Check Models</span>
+            <span>Check Status</span>
           </button>
         </div>
 
@@ -133,13 +139,17 @@ export default function SettingsPage() {
             <span className="inline-flex items-center gap-1.5 font-medium text-[var(--success)]">
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
               <span>
-                Connected — {aiStatus.models?.length || 0} local model(s) detected
+                Connected — {aiStatus.models?.length || 0} {isGemini ? "Gemini" : "local"} model(s) ready
               </span>
             </span>
           ) : (
             <span className="inline-flex items-center gap-1.5 font-medium text-[var(--warning)]">
               <AlertCircle className="h-4 w-4" aria-hidden="true" />
-              <span>Ollama unreachable. Run `ollama serve` in Terminal.</span>
+              <span>
+                {isGemini
+                  ? "Gemini API key not configured on server."
+                  : "Ollama unreachable. Run `ollama serve` in Terminal."}
+              </span>
             </span>
           )}
         </div>
@@ -181,20 +191,22 @@ export default function SettingsPage() {
 
         <div>
           <label htmlFor="set-model" className="mb-1 block text-xs font-semibold">
-            Preferred Local Ollama Model
+            Preferred AI Model ({providerLabel})
           </label>
           <select
             id="set-model"
-            value={preferredModel}
+            value={availableModels.includes(preferredModel) ? preferredModel : resolvedDefaultModel}
             onChange={(e) => setPreferredModel(e.target.value)}
             className="field-input"
           >
             {availableModels.map((modelName) => (
               <option key={modelName} value={modelName}>
                 {modelName}
-                {aiStatus.models?.some((m) => m.name === modelName)
-                  ? " (Installed)"
-                  : " (Pull via ollama pull)"}
+                {isGemini
+                  ? " (Cloud)"
+                  : aiStatus.models?.some((m) => m.name === modelName)
+                    ? " (Installed)"
+                    : " (Pull via ollama pull)"}
               </option>
             ))}
           </select>

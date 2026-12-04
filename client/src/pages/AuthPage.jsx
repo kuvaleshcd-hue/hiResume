@@ -47,26 +47,30 @@ export default function AuthPage() {
           <div>
             <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>100% Local AI · Zero Subscriptions</span>
+              <span>
+                {aiStatus.provider === "gemini"
+                  ? "Cloud AI · Gemini Powered"
+                  : "100% Local AI · Zero Subscriptions"}
+              </span>
             </div>
             <h1 className="mt-6 text-3xl font-extrabold tracking-tight sm:text-4xl">
-              Resux Local AI Resume Maker
+              Resux AI Resume Maker
             </h1>
             <p className="mt-3 text-sm leading-relaxed opacity-90 sm:text-base">
               Craft ATS-optimized resumes, match job descriptions, score readability and
               relevance, generate tailored cover letters, and export pixel-crisp PDFs —
-              powered privately on your Mac by Ollama and Qwen 2.5 7B.
+              powered by {aiStatus.provider === "gemini" ? "Google Gemini" : "local Ollama"}.
             </p>
           </div>
 
           <ul className="mt-8 space-y-3 text-sm">
             <li className="flex items-center gap-2.5">
               <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>4 ATS-ready layouts: Modern, Classic, Minimal &amp; Bold</span>
+              <span>5 ATS-ready layouts: ATS Executive, Modern, Classic, Minimal &amp; Bold</span>
             </li>
             <li className="flex items-center gap-2.5">
               <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>4-axis AI scoring &amp; keyword gap matching via Ollama</span>
+              <span>4-axis AI scoring &amp; job description keyword gap matching</span>
             </li>
             <li className="flex items-center gap-2.5">
               <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -78,9 +82,11 @@ export default function AuthPage() {
             <Cpu className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
               {aiStatus.checking
-                ? "Checking local Ollama daemon..."
+                ? "Checking AI service..."
                 : aiStatus.available
-                ? `Ollama online (${aiStatus.defaultModel})`
+                ? `${aiStatus.provider === "gemini" ? "Gemini" : "Ollama"} online (${aiStatus.defaultModel})`
+                : aiStatus.provider === "gemini"
+                ? "Gemini API key not configured on server"
                 : "Ollama offline — start Ollama locally when ready for AI generation"}
             </span>
           </div>

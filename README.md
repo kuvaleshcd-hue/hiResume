@@ -91,23 +91,53 @@ npm run dev
 
 ---
 
+## Production Deployment (Vercel + Render/Railway + MongoDB Atlas + Gemini)
+
+This project supports both **Google Gemini API** (cloud production) and **Ollama** (local development) via `AI_PROVIDER=auto|gemini|ollama`.
+
+### 1. Database & AI Keys
+- Create a free **MongoDB Atlas** cluster and copy your connection string (`MONGO_URI`).
+- Create a **Google Gemini API** key in Google AI Studio (`GEMINI_API_KEY`).
+
+### 2. Deploy Backend (`server/` via Docker on Render or Railway)
+A production `server/Dockerfile` (with Chromium for Puppeteer PDF export) and root `render.yaml` are included.
+- **Render:** Create a Blueprint / Web Service from your repo (`render.yaml`), or deploy `server/` using Docker.
+- **Environment variables on backend:**
+  - `NODE_ENV=production`
+  - `PORT=5001`
+  - `MONGO_URI=<your MongoDB Atlas connection string>`
+  - `JWT_SECRET=<strong random secret>`
+  - `AI_PROVIDER=gemini`
+  - `GEMINI_API_KEY=<your Gemini API key>`
+  - `GEMINI_MODEL=gemini-2.5-flash`
+  - `CLIENT_URL=https://your-app.vercel.app` (supports comma-separated origins and wildcards like `https://*.vercel.app`)
+
+### 3. Deploy Frontend (`client/` on Vercel)
+`client/vercel.json` is configured for SPA routing.
+- Set **Root Directory** to `client`.
+- Framework Preset: **Vite** (`npm run build`, output `dist`).
+- Set environment variable:
+  - `VITE_API_URL=https://<your-backend-domain>/api`
+
+---
+
 ## API Endpoints
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `GET` | `/` | API health greeting |
-| `GET` | `/api/health` | MongoDB + Ollama status diagnostics |
+| `GET` | `/api/health` | MongoDB + active AI provider (`gemini` / `ollama`) status diagnostics |
 | `POST` | `/api/auth/register` | Create user account (JWT) |
 | `POST` | `/api/auth/login` | Sign in (JWT) |
 | `GET` | `/api/auth/me` | Current user profile & model preference |
-| `PATCH` | `/api/auth/preferences` | Update preferred Ollama model & role |
+| `PATCH` | `/api/auth/preferences` | Update preferred AI model & role |
 | `GET/POST` | `/api/resumes` | List or create resumes |
 | `GET/PUT/DELETE` | `/api/resumes/:id` | Read, update, or delete resume |
 | `POST` | `/api/resumes/:id/duplicate` | Duplicate resume |
 | `GET/POST` | `/api/resumes/:id/pdf` \| `/api/resumes/export-pdf` | Export A4 PDF via Puppeteer |
 | `GET/POST` | `/api/cover-letters` | List or save cover letters |
 | `GET/POST` | `/api/cover-letters/:id/pdf` \| `/api/cover-letters/export-pdf` | Export cover letter PDF |
-| `GET` | `/api/ai/status` | Inspect running Ollama models |
+| `GET` | `/api/ai/status` | Inspect active AI provider (`gemini` or `ollama`) & available models |
 | `POST` | `/api/ai/draft` | Generate full resume draft (+ optional GitHub import) |
 | `POST` | `/api/ai/summary` | Generate ATS objective/summary |
 | `POST` | `/api/ai/bullets` | Enhance experience bullets |
