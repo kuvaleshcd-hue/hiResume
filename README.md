@@ -121,7 +121,7 @@ A production `server/Dockerfile` (with Chromium for Puppeteer PDF export) and ro
 
 ---
 
-## API Endpoints
+## API Endpoints.
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
