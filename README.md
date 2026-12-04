@@ -1,6 +1,6 @@
 # SmartResume AI (Resux Local) — MERN + Ollama Resume Maker
 
-A privacy-first, full-stack AI Resume Builder, ATS Reviewer, Job Description Matcher, Cover Letter Studio, and Puppeteer PDF Exporter powered by **MongoDB, Express, React 19, Vite, Tailwind CSS, JWT, Puppeteer, and local Ollama (`qwen2.5:7b`)** — requiring zero external AI API keys or paid subscriptions.
+A privacy-first, full-stack AI Resume Builder, ATS Reviewer, Job Description Matcher, Cover Letter Studio, and Puppeteer PDF Exporter powered by **MongoDB, Express, React 19, Vite, Tailwind CSS, JWT, Puppeteer, and local Ollama (`qwen2.5:7b`)** — requiring zero external AI API keys or paid subscriptions.  
 
 ---
 
