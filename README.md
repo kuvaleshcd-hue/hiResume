@@ -27,7 +27,7 @@ A privacy-first, full-stack AI Resume Builder, ATS Reviewer, Job Description Mat
 
 ## Tech Stack
 
-| Layer | Technology |
+| Layer | Technology |.  
 | :--- | :--- |
 | Frontend | React 19, Vite 8, Tailwind CSS v4, React Router, Lucide Icons, Axios |
 | Backend | Node.js, Express 5, Mongoose, JWT, bcryptjs |
