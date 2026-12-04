@@ -14,11 +14,11 @@ function readThemePref() {
 
 export default function SettingsPage() {
   const { user, aiStatus, refreshAiStatus, updatePreferences } = useAuth();
-  const isGemini = aiStatus.provider === "gemini";
-  const providerLabel = isGemini ? "Gemini Cloud AI" : "Local Ollama";
+  const isGroq = aiStatus.provider === "groq";
+  const providerLabel = isGroq ? "Groq Cloud AI" : "Local Ollama";
 
   const resolvedDefaultModel =
-    aiStatus.defaultModel || (isGemini ? "gemini-2.5-flash" : "qwen2.5:7b");
+    aiStatus.defaultModel || (isGroq ? "llama-3.3-70b-versatile" : "qwen2.5:7b");
 
   const [name, setName] = useState(user?.name || "");
   const [targetRole, setTargetRole] = useState(user?.targetRole || "");
@@ -73,8 +73,8 @@ export default function SettingsPage() {
 
   const availableModels = Array.from(
     new Set([
-      ...(isGemini
-        ? ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash"]
+      ...(isGroq
+        ? ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]
         : ["qwen2.5:7b", "qwen2.5:3b"]),
       ...(aiStatus.models || []).map((m) => m.name),
     ])
@@ -119,7 +119,7 @@ export default function SettingsPage() {
             <div>
               <h2 className="text-base font-bold">{providerLabel} Connection</h2>
               <p className="text-xs text-[var(--text-secondary)]">
-                Endpoint: {aiStatus.baseUrl || (isGemini ? "Google Gemini API" : "http://127.0.0.1:11434")}
+                Endpoint: {aiStatus.baseUrl || (isGroq ? "Groq Cloud API" : "http://127.0.0.1:11434")}
               </p>
             </div>
           </div>
@@ -139,15 +139,15 @@ export default function SettingsPage() {
             <span className="inline-flex items-center gap-1.5 font-medium text-[var(--success)]">
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
               <span>
-                Connected — {aiStatus.models?.length || 0} {isGemini ? "Gemini" : "local"} model(s) ready
+                Connected — {aiStatus.models?.length || 0} {isGroq ? "Groq" : "local"} model(s) ready
               </span>
             </span>
           ) : (
             <span className="inline-flex items-center gap-1.5 font-medium text-[var(--warning)]">
               <AlertCircle className="h-4 w-4" aria-hidden="true" />
               <span>
-                {isGemini
-                  ? "Gemini API key not configured on server."
+                {isGroq
+                  ? "Groq API key not configured on server."
                   : "Ollama unreachable. Run `ollama serve` in Terminal."}
               </span>
             </span>
@@ -202,7 +202,7 @@ export default function SettingsPage() {
             {availableModels.map((modelName) => (
               <option key={modelName} value={modelName}>
                 {modelName}
-                {isGemini
+                {isGroq
                   ? " (Cloud)"
                   : aiStatus.models?.some((m) => m.name === modelName)
                     ? " (Installed)"

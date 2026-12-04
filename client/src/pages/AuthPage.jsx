@@ -48,8 +48,8 @@ export default function AuthPage() {
             <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               <span>
-                {aiStatus.provider === "gemini"
-                  ? "Cloud AI · Gemini Powered"
+                {aiStatus.provider === "groq"
+                  ? "Cloud AI · Groq Powered"
                   : "100% Local AI · Zero Subscriptions"}
               </span>
             </div>
@@ -59,7 +59,7 @@ export default function AuthPage() {
             <p className="mt-3 text-sm leading-relaxed opacity-90 sm:text-base">
               Craft ATS-optimized resumes, match job descriptions, score readability and
               relevance, generate tailored cover letters, and export pixel-crisp PDFs —
-              powered by {aiStatus.provider === "gemini" ? "Google Gemini" : "local Ollama"}.
+              powered by {aiStatus.provider === "groq" ? "Groq AI" : "local Ollama"}.
             </p>
           </div>
 
@@ -84,9 +84,9 @@ export default function AuthPage() {
               {aiStatus.checking
                 ? "Checking AI service..."
                 : aiStatus.available
-                ? `${aiStatus.provider === "gemini" ? "Gemini" : "Ollama"} online (${aiStatus.defaultModel})`
-                : aiStatus.provider === "gemini"
-                ? "Gemini API key not configured on server"
+                ? `${aiStatus.provider === "groq" ? "Groq" : "Ollama"} online (${aiStatus.defaultModel})`
+                : aiStatus.provider === "groq"
+                ? "Groq API key not configured on server"
                 : "Ollama offline — start Ollama locally when ready for AI generation"}
             </span>
           </div>

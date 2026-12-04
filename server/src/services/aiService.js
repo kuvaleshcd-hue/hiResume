@@ -1,5 +1,5 @@
 const ollamaService = require("./ollamaService");
-const geminiService = require("./geminiService");
+const groqService = require("./groqService");
 const { parseJsonFromLLM } = require("../utils/jsonHelper");
 
 const getActiveProvider = () => {
@@ -7,21 +7,21 @@ const getActiveProvider = () => {
     .trim()
     .toLowerCase();
 
-  if (configured === "gemini") return "gemini";
+  if (configured === "groq") return "groq";
   if (configured === "ollama") return "ollama";
-  return geminiService.isGeminiConfigured() ? "gemini" : "ollama";
+  return groqService.isGroqConfigured() ? "groq" : "ollama";
 };
 
 const getDefaultModel = () => {
   const provider = getActiveProvider();
-  return provider === "gemini"
-    ? geminiService.getDefaultGeminiModel()
+  return provider === "groq"
+    ? groqService.getDefaultGroqModel()
     : ollamaService.getDefaultModel();
 };
 
 const resolveOllamaModel = (requestedModel) => {
   const candidate = String(requestedModel || "").trim();
-  if (!candidate || geminiService.isGeminiModelName(candidate)) {
+  if (!candidate || groqService.isGroqModelName(candidate)) {
     return ollamaService.getDefaultModel();
   }
   return candidate;
@@ -30,11 +30,10 @@ const resolveOllamaModel = (requestedModel) => {
 const checkAiHealth = async () => {
   const provider = getActiveProvider();
 
-  if (provider === "gemini") {
-    const health = geminiService.checkGeminiHealth();
+  if (provider === "groq") {
+    const health = groqService.checkGroqHealth();
     if (health.available) return health;
 
-    // In auto mode during local dev, fall back to Ollama health if Gemini key is absent.
     const configured = String(process.env.AI_PROVIDER || "auto").trim().toLowerCase();
     if (configured === "auto" && process.env.NODE_ENV !== "production") {
       const ollamaHealth = await ollamaService.checkOllamaHealth();
@@ -55,15 +54,15 @@ const checkAiHealth = async () => {
 const generateChat = async (options) => {
   const provider = getActiveProvider();
 
-  if (provider === "gemini") {
+  if (provider === "groq") {
     try {
-      return await geminiService.generateGeminiChat(options);
-    } catch (geminiErr) {
+      return await groqService.generateGroqChat(options);
+    } catch (groqErr) {
       const configured = String(process.env.AI_PROVIDER || "auto").trim().toLowerCase();
       const canFallbackToOllama =
         configured === "auto" &&
         process.env.NODE_ENV !== "production" &&
-        geminiErr.statusCode >= 500;
+        groqErr.statusCode >= 500;
 
       if (canFallbackToOllama) {
         const ollamaHealth = await ollamaService.checkOllamaHealth();
@@ -75,7 +74,7 @@ const generateChat = async (options) => {
           return { provider: "ollama", ...fallbackRes };
         }
       }
-      throw geminiErr;
+      throw groqErr;
     }
   }
 

@@ -99,16 +99,16 @@ export default function AppShell() {
     { to: "/settings", label: "Settings", icon: Settings },
   ];
 
-  const isGemini = aiStatus.provider === "gemini";
-  const providerLabel = isGemini ? "Gemini" : "Ollama";
+  const isGroq = aiStatus.provider === "groq";
+  const providerLabel = isGroq ? "Groq" : "Ollama";
   const activeModel =
-    (isGemini
-      ? /^gemini-/i.test(user?.preferredModel || "")
+    (isGroq
+      ? user?.preferredModel && !user.preferredModel.includes(":")
         ? user.preferredModel
         : aiStatus.defaultModel
-      : user?.preferredModel && !/^gemini-/i.test(user.preferredModel)
+      : user?.preferredModel && user.preferredModel.includes(":")
         ? user.preferredModel
-        : aiStatus.defaultModel) || (isGemini ? "gemini-2.5-flash" : "qwen2.5:7b");
+        : aiStatus.defaultModel) || (isGroq ? "llama-3.3-70b-versatile" : "qwen2.5:7b");
 
   const isBuilderRoute = location.pathname.startsWith("/builder");
 

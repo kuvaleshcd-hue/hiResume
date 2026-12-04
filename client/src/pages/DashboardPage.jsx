@@ -264,7 +264,7 @@ export default function DashboardPage() {
             <Sparkles className="h-4 w-4 text-[var(--warning)]" aria-hidden="true" />
           </div>
           <div className="mt-2 truncate text-lg font-bold">
-            {aiStatus.defaultModel || user?.preferredModel || "gemini-2.5-flash"}
+            {aiStatus.defaultModel || user?.preferredModel || "llama-3.3-70b-versatile"}
           </div>
         </div>
       </section>
