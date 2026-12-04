@@ -79,16 +79,16 @@ export default function AppShell() {
 
   useEffect(() => {
     const pathTitles = {
-      "/": "Dashboard | Resux Local",
-      "/builder": "Resume Studio | Resux Local",
-      "/matcher": "JD Matcher | Resux Local",
-      "/cover-letters": "Cover Letters | Resux Local",
-      "/settings": "Settings | Resux Local",
+      "/": "Dashboard | hi Resume",
+      "/builder": "Resume Studio | hi Resume",
+      "/matcher": "JD Matcher | hi Resume",
+      "/cover-letters": "Cover Letters | hi Resume",
+      "/settings": "Settings | hi Resume",
     };
     const matched = Object.keys(pathTitles).find((p) =>
       p === "/" ? location.pathname === "/" : location.pathname.startsWith(p)
     );
-    document.title = pathTitles[matched] || "Resux Local — AI Resume Maker";
+    document.title = pathTitles[matched] || "hi Resume — AI Resume Maker";
   }, [location.pathname]);
 
   const navItems = [
@@ -130,10 +130,7 @@ export default function AppShell() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-base font-bold tracking-tight">Resux</span>
-                <span className="rounded-full bg-[var(--brand-soft)] px-2 py-0.5 text-xs font-semibold text-[var(--brand)]">
-                  MERN + {providerLabel}
-                </span>
+                <span className="text-base font-bold tracking-tight">hi Resume</span>
               </div>
               <p className="text-xs text-[var(--text-secondary)]">
                 AI Resume &amp; Career Studio

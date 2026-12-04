@@ -14,7 +14,7 @@ function AppRoutes() {
   if (loading) {
     return (
       <div className="min-h-dvh flex items-center justify-center bg-[var(--bg-canvas)] text-sm text-[var(--text-secondary)]">
-        Loading Resux Local...
+        Loading hi Resume...
       </div>
     );
   }

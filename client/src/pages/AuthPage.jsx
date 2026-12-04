@@ -54,7 +54,7 @@ export default function AuthPage() {
               </span>
             </div>
             <h1 className="mt-6 text-3xl font-extrabold tracking-tight sm:text-4xl">
-              Resux AI Resume Maker
+              hi Resume
             </h1>
             <p className="mt-3 text-sm leading-relaxed opacity-90 sm:text-base">
               Craft ATS-optimized resumes, match job descriptions, score readability and
