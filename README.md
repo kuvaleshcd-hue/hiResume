@@ -1,12 +1,21 @@
-# SmartResume AI (Resux Local) — MERN + Ollama Resume Maker
+# hi Resume — Full-Stack AI Resume Maker
 
-A privacy-first, full-stack AI Resume Builder, ATS Reviewer, Job Description Matcher, Cover Letter Studio, and Puppeteer PDF Exporter powered by **MongoDB, Express, React 19, Vite, Tailwind CSS, JWT, Puppeteer, and local Ollama (`qwen2.5:7b`)** — requiring zero external AI API keys or paid subscriptions.  
+A full-stack AI Resume Builder, ATS Reviewer, Job Description Matcher, Cover Letter Studio, and Puppeteer PDF Exporter powered by **MongoDB (Atlas / Local), Express, React 19, Vite, Tailwind CSS, JWT, Puppeteer, Groq Cloud AI (`qwen/qwen3.8-27b`), and local Ollama (`qwen2.5:7b`)**.
+
+## Live Demo
+
+- **Live Website:** https://hi-resume-kappa.vercel.app
+- **Backend API Health:** https://hiresume-xakm.onrender.com/api/health
+
+> [!NOTE]
+> The backend is hosted on Render's free tier, so the very first request after inactivity may take ~30–50 seconds to wake up.
 
 ---
 
 ## Key Features
 
-- **100% Local AI via Ollama (`qwen2.5:7b`):**
+- **Dual AI Engine (Groq Cloud + Local Ollama):**
+  - Runs online in production via **Groq API (`qwen/qwen3.8-27b`)** and locally via **Ollama (`qwen2.5:7b`)**.
   - **AI Draft + GitHub Profile Import:** Generates full structured resumes from background notes and optionally fetches public GitHub repositories/bio (`githubService.js`).
   - **ATS Objective / Summary Generator:** Creates tailored career summaries and alternative variations.
   - **STAR Bullet Enhancer:** Rewrites rough notes into action-verb, metric-oriented achievement bullets.
@@ -31,8 +40,10 @@ A privacy-first, full-stack AI Resume Builder, ATS Reviewer, Job Description Mat
 | :--- | :--- |
 | Frontend | React 19, Vite 8, Tailwind CSS v4, React Router, Lucide Icons, Axios |
 | Backend | Node.js, Express 5, Mongoose, JWT, bcryptjs |
-| Database | MongoDB |
+| Database | MongoDB (MongoDB Atlas in production / local MongoDB in dev) |
+| Cloud AI | Groq REST API (`/openai/v1/chat/completions`) — `qwen/qwen3.8-27b` |
 | Local AI | Ollama REST API (`/api/chat`, `/api/tags`) — `qwen2.5:7b` |
+| Deployment | Vercel (Frontend) + Render Docker (Backend) |
 | PDF Export | Puppeteer (Headless Chrome A4 rendering) |
 
 ---
