@@ -52,9 +52,11 @@ const createGroqError = (err, modelName) => {
     return error;
   }
   if (status === 429) {
+    const retryAfterSec = Number.parseInt(err.response?.headers?.["retry-after"], 10);
     error.statusCode = 429;
-    error.message =
-      "Groq API rate limit reached. Please wait a moment and try again.";
+    error.message = Number.isFinite(retryAfterSec) && retryAfterSec > 0
+      ? `Groq API rate limit reached. Please wait ~${retryAfterSec}s and try again.`
+      : "Groq API rate limit reached. Please wait ~20 seconds and try again.";
     return error;
   }
   if (err.code === "ECONNABORTED") {
@@ -114,7 +116,10 @@ const generateGroqChat = async ({
     throw err;
   }
 
-  const selectedModel = resolveGroqModel(model);
+  const primaryModel = resolveGroqModel(model);
+  const candidateModels = Array.from(
+    new Set([primaryModel, ...CURATED_GROQ_MODELS.map((m) => m.name)])
+  );
   const startedAt = Date.now();
 
   let systemContent = system;
@@ -126,9 +131,9 @@ const generateGroqChat = async ({
   if (systemContent) messages.push({ role: "system", content: systemContent });
   messages.push({ role: "user", content: prompt });
 
-  const executeRequest = async (useJsonObjectFormat) => {
+  const executeForModel = async (targetModel, useJsonObjectFormat) => {
     const payload = {
-      model: selectedModel,
+      model: targetModel,
       messages,
       temperature,
       max_tokens: maxTokens,
@@ -144,42 +149,58 @@ const generateGroqChat = async ({
     });
   };
 
-  try {
-    let response;
+  let lastErr = null;
+  let lastModel = primaryModel;
+
+  for (const candidateModel of candidateModels) {
+    lastModel = candidateModel;
     try {
-      response = await executeRequest(jsonMode);
+      let response;
+      try {
+        response = await executeForModel(candidateModel, jsonMode);
+      } catch (err) {
+        const apiCode = err.response?.data?.error?.code;
+        const isJsonValidationError =
+          jsonMode &&
+          err.response?.status === 400 &&
+          (apiCode === "json_validate_failed" ||
+            /validate json/i.test(err.response?.data?.error?.message || ""));
+        if (!isJsonValidationError) throw err;
+        // Retry without strict json_object enforcement so reasoning models can still return parseable JSON.
+        response = await executeForModel(candidateModel, false);
+      }
+
+      const { data } = response;
+      const content = String(data?.choices?.[0]?.message?.content || "").trim();
+      if (!content) {
+        const finishReason = data?.choices?.[0]?.finish_reason || "EMPTY";
+        const emptyErr = new Error(
+          `Groq returned an empty response (reason: ${finishReason}).`
+        );
+        emptyErr.statusCode = 502;
+        throw emptyErr;
+      }
+
+      return {
+        provider: "groq",
+        model: candidateModel,
+        content,
+        evalCount: data?.usage?.completion_tokens || 0,
+        totalDurationMs: Date.now() - startedAt,
+      };
     } catch (err) {
-      const apiCode = err.response?.data?.error?.code;
-      const isJsonValidationError =
-        jsonMode &&
-        err.response?.status === 400 &&
-        (apiCode === "json_validate_failed" ||
-          /validate json/i.test(err.response?.data?.error?.message || ""));
-      if (!isJsonValidationError) throw err;
-      // Retry without strict json_object enforcement so reasoning models can still return parseable JSON.
-      response = await executeRequest(false);
+      lastErr = err;
+      const status = err.response?.status;
+      const shouldTryNextModel = status === 429 || status === 404;
+      if (shouldTryNextModel && candidateModel !== candidateModels[candidateModels.length - 1]) {
+        continue;
+      }
+      if (err.statusCode && !err.response) throw err;
+      throw createGroqError(err, candidateModel);
     }
-
-    const { data } = response;
-    const content = String(data?.choices?.[0]?.message?.content || "").trim();
-    if (!content) {
-      const finishReason = data?.choices?.[0]?.finish_reason || "EMPTY";
-      const err = new Error(`Groq returned an empty response (reason: ${finishReason}).`);
-      err.statusCode = 502;
-      throw err;
-    }
-
-    return {
-      provider: "groq",
-      model: selectedModel,
-      content,
-      evalCount: data?.usage?.completion_tokens || 0,
-      totalDurationMs: Date.now() - startedAt,
-    };
-  } catch (err) {
-    if (err.statusCode && !err.response) throw err;
-    throw createGroqError(err, selectedModel);
   }
+
+  throw createGroqError(lastErr || new Error("Groq AI generation failed."), lastModel);
 };
 
 module.exports = {
