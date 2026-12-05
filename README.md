@@ -109,7 +109,7 @@ A production `server/Dockerfile` (with Chromium for Puppeteer PDF export) and ro
   - `JWT_SECRET=<strong random secret>`
   - `AI_PROVIDER=groq`
   - `GROQ_API_KEY=<your Groq API key>`
-  - `GROQ_MODEL=llama-3.3-70b-versatile`
+  - `GROQ_MODEL=qwen/qwen3.8-27b`
   - `CLIENT_URL=https://your-app.vercel.app` (supports comma-separated origins and wildcards like `https://*.vercel.app`)
 
 ### 3. Deploy Frontend (`client/` on Vercel)

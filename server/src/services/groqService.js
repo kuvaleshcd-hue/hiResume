@@ -4,23 +4,29 @@ const GROQ_API_BASE = "https://api.groq.com/openai/v1";
 
 const CURATED_GROQ_MODELS = [
   {
-    name: "llama-3.3-70b-versatile",
-    parameterSize: "70B",
-    family: "llama",
-    description: "High-quality default for resume drafting, JD matching, and scoring",
+    name: "qwen/qwen3.8-27b",
+    parameterSize: "27B",
+    family: "qwen",
+    description: "Fast, accurate default for resume drafting, JD matching, and ATS scoring",
   },
   {
-    name: "llama-3.1-8b-instant",
-    parameterSize: "8B",
-    family: "llama",
-    description: "Ultra-fast lightweight Groq model",
+    name: "openai/gpt-oss-20b",
+    parameterSize: "20B",
+    family: "gpt-oss",
+    description: "Fast open-weights model with strong JSON formatting",
+  },
+  {
+    name: "openai/gpt-oss-120b",
+    parameterSize: "120B",
+    family: "gpt-oss",
+    description: "Large reasoning model for complex writing and detailed analysis",
   },
 ];
 
 const getGroqApiKey = () => String(process.env.GROQ_API_KEY || "").trim();
 
 const getDefaultGroqModel = () =>
-  String(process.env.GROQ_MODEL || "llama-3.3-70b-versatile").trim();
+  String(process.env.GROQ_MODEL || "qwen/qwen3.8-27b").trim();
 
 const isGroqConfigured = () => Boolean(getGroqApiKey());
 
@@ -120,23 +126,41 @@ const generateGroqChat = async ({
   if (systemContent) messages.push({ role: "system", content: systemContent });
   messages.push({ role: "user", content: prompt });
 
-  const payload = {
-    model: selectedModel,
-    messages,
-    temperature,
-    max_tokens: maxTokens,
-    ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
-  };
+  const executeRequest = async (useJsonObjectFormat) => {
+    const payload = {
+      model: selectedModel,
+      messages,
+      temperature,
+      max_tokens: maxTokens,
+      ...(useJsonObjectFormat ? { response_format: { type: "json_object" } } : {}),
+    };
 
-  try {
-    const { data } = await axios.post(`${GROQ_API_BASE}/chat/completions`, payload, {
+    return axios.post(`${GROQ_API_BASE}/chat/completions`, payload, {
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${apiKey}`,
       },
       timeout: 120000,
     });
+  };
 
+  try {
+    let response;
+    try {
+      response = await executeRequest(jsonMode);
+    } catch (err) {
+      const apiCode = err.response?.data?.error?.code;
+      const isJsonValidationError =
+        jsonMode &&
+        err.response?.status === 400 &&
+        (apiCode === "json_validate_failed" ||
+          /validate json/i.test(err.response?.data?.error?.message || ""));
+      if (!isJsonValidationError) throw err;
+      // Retry without strict json_object enforcement so reasoning models can still return parseable JSON.
+      response = await executeRequest(false);
+    }
+
+    const { data } = response;
     const content = String(data?.choices?.[0]?.message?.content || "").trim();
     if (!content) {
       const finishReason = data?.choices?.[0]?.finish_reason || "EMPTY";

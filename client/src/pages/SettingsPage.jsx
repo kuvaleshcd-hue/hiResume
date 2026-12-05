@@ -18,7 +18,7 @@ export default function SettingsPage() {
   const providerLabel = isGroq ? "Groq Cloud AI" : "Local Ollama";
 
   const resolvedDefaultModel =
-    aiStatus.defaultModel || (isGroq ? "llama-3.3-70b-versatile" : "qwen2.5:7b");
+    aiStatus.defaultModel || (isGroq ? "qwen/qwen3.8-27b" : "qwen2.5:7b");
 
   const [name, setName] = useState(user?.name || "");
   const [targetRole, setTargetRole] = useState(user?.targetRole || "");
@@ -74,7 +74,7 @@ export default function SettingsPage() {
   const availableModels = Array.from(
     new Set([
       ...(isGroq
-        ? ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]
+        ? ["qwen/qwen3.8-27b", "openai/gpt-oss-20b", "openai/gpt-oss-120b"]
         : ["qwen2.5:7b", "qwen2.5:3b"]),
       ...(aiStatus.models || []).map((m) => m.name),
     ])

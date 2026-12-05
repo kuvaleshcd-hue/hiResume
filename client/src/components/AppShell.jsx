@@ -108,7 +108,7 @@ export default function AppShell() {
         : aiStatus.defaultModel
       : user?.preferredModel && user.preferredModel.includes(":")
         ? user.preferredModel
-        : aiStatus.defaultModel) || (isGroq ? "llama-3.3-70b-versatile" : "qwen2.5:7b");
+        : aiStatus.defaultModel) || (isGroq ? "qwen/qwen3.8-27b" : "qwen2.5:7b");
 
   const isBuilderRoute = location.pathname.startsWith("/builder");
 
