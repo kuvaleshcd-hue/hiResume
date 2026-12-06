@@ -36,11 +36,25 @@ export const ACCENT_COLORS = [
   { name: "Obsidian Slate", value: "#0f172a" },
 ];
 
+export const FONT_SIZE_PRESETS = [
+  { label: "Compact", value: 90 },
+  { label: "Standard", value: 100 },
+  { label: "Comfortable", value: 110 },
+  { label: "Large", value: 120 },
+];
+
+export function clampFontSize(value) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return 100;
+  return Math.min(125, Math.max(80, Math.round(num)));
+}
+
 export function createEmptyResume(user) {
   return {
     title: "New Resume",
     template: "ats",
     accentColor: "#1d4ed8",
+    fontSize: 100,
     targetRole: user?.targetRole || "Full-Stack Software Engineer",
     summaryHeading: "PROFESSIONAL SUMMARY",
     projectsTitle: "PROJECTS",

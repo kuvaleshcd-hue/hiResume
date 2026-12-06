@@ -16,7 +16,9 @@ import { useAuth } from "../context/AuthContext";
 import { aiApi, resumeApi } from "../services/api";
 import {
   ACCENT_COLORS,
+  clampFontSize,
   createEmptyResume,
+  FONT_SIZE_PRESETS,
   TEMPLATES,
 } from "../utils/resumeDefaults";
 import ResumePreview from "../templates/ResumePreview";
@@ -321,6 +323,11 @@ export default function BuilderPage() {
       next[index] = { ...next[index], [field]: value };
       return { ...prev, education: next };
     });
+  };
+
+  const currentFontSize = clampFontSize(resume.fontSize ?? 100);
+  const setResumeFontSize = (nextSize) => {
+    setResume((prev) => ({ ...prev, fontSize: clampFontSize(nextSize) }));
   };
 
   const handleSelectSection = (sectionId) => {
@@ -1407,6 +1414,71 @@ export default function BuilderPage() {
                   </div>
                 </div>
 
+                <div className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <label htmlFor="resume-font-size-slider" className="text-sm font-semibold">
+                        Resume Font Size
+                      </label>
+                      <p className="text-xs text-[var(--text-secondary)]">
+                        Adjust text scale across the live preview and exported PDF (80% – 125%).
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="rounded-full bg-[var(--brand-soft)] px-2.5 py-0.5 text-xs font-bold text-[var(--brand)]">
+                        {currentFontSize}%
+                      </span>
+                      {currentFontSize !== 100 && (
+                        <button
+                          type="button"
+                          onClick={() => setResumeFontSize(100)}
+                          className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline underline-offset-2"
+                        >
+                          Reset
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <input
+                    id="resume-font-size-slider"
+                    type="range"
+                    min={80}
+                    max={125}
+                    step={5}
+                    value={currentFontSize}
+                    aria-valuetext={`${currentFontSize}%`}
+                    onChange={(e) => setResumeFontSize(e.target.value)}
+                    className="resume-range-slider"
+                    style={{
+                      "--attr-min": 80,
+                      "--attr-max": 125,
+                      "--control-value": currentFontSize,
+                    }}
+                  />
+
+                  <div className="flex flex-wrap gap-2">
+                    {FONT_SIZE_PRESETS.map((preset) => {
+                      const active = currentFontSize === preset.value;
+                      return (
+                        <button
+                          key={preset.value}
+                          type="button"
+                          onClick={() => setResumeFontSize(preset.value)}
+                          aria-pressed={active}
+                          className={`rounded-full border px-3 py-1 text-xs font-medium ${
+                            active
+                              ? "border-[var(--brand)] bg-[var(--brand-soft)] text-[var(--brand)]"
+                              : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
+                          }`}
+                        >
+                          {preset.label} ({preset.value}%)
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 <div>
                   <h2 className="mb-2 text-sm font-semibold">Accent Color</h2>
                   <div className="flex flex-wrap gap-2">
@@ -1432,6 +1504,71 @@ export default function BuilderPage() {
                             aria-hidden="true"
                           />
                           <span>{c.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <label htmlFor="resume-font-size-slider" className="text-sm font-semibold">
+                        Resume Font Size
+                      </label>
+                      <p className="text-xs text-[var(--text-secondary)]">
+                        Adjust text scale across the live preview and exported PDF (80% – 125%).
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="rounded-full bg-[var(--brand-soft)] px-2.5 py-0.5 text-xs font-bold text-[var(--brand)]">
+                        {currentFontSize}%
+                      </span>
+                      {currentFontSize !== 100 && (
+                        <button
+                          type="button"
+                          onClick={() => setResumeFontSize(100)}
+                          className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline underline-offset-2"
+                        >
+                          Reset
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <input
+                    id="resume-font-size-slider"
+                    type="range"
+                    min={80}
+                    max={125}
+                    step={5}
+                    value={currentFontSize}
+                    aria-valuetext={`${currentFontSize}%`}
+                    onChange={(e) => setResumeFontSize(e.target.value)}
+                    className="resume-range-slider"
+                    style={{
+                      "--attr-min": 80,
+                      "--attr-max": 125,
+                      "--control-value": currentFontSize,
+                    }}
+                  />
+
+                  <div className="flex flex-wrap gap-2">
+                    {FONT_SIZE_PRESETS.map((preset) => {
+                      const active = currentFontSize === preset.value;
+                      return (
+                        <button
+                          key={preset.value}
+                          type="button"
+                          onClick={() => setResumeFontSize(preset.value)}
+                          aria-pressed={active}
+                          className={`rounded-full border px-3 py-1 text-xs font-medium ${
+                            active
+                              ? "border-[var(--brand)] bg-[var(--brand-soft)] text-[var(--brand)]"
+                              : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
+                          }`}
+                        >
+                          {preset.label} ({preset.value}%)
                         </button>
                       );
                     })}
@@ -1542,29 +1679,56 @@ export default function BuilderPage() {
         </section>
 
         <section className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] lg:col-span-6 lg:min-h-0">
-          <div className="flex shrink-0 items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 rounded-t-2xl">
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 rounded-t-2xl">
             <span className="text-xs font-semibold text-[var(--text-secondary)]">
               Live A4 Preview —{" "}
               <strong className="text-[var(--text-primary)] uppercase">
                 {resume.template}
               </strong>
             </span>
-            <div className="flex items-center gap-1.5">
-              {[0.75, 0.85, 1].map((z) => (
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex items-center gap-1" role="group" aria-label="Resume font size">
                 <button
-                  key={z}
                   type="button"
-                  onClick={() => setPreviewZoom(z)}
-                  aria-pressed={previewZoom === z}
-                  className={`rounded-md px-2 py-1 text-xs font-medium ${
-                    previewZoom === z
-                      ? "bg-[var(--brand-soft)] text-[var(--brand)]"
-                      : "text-[var(--text-secondary)] hover:bg-[var(--bg-muted)]"
-                  }`}
+                  onClick={() => setResumeFontSize(currentFontSize - 5)}
+                  disabled={currentFontSize <= 80}
+                  aria-label="Decrease resume font size"
+                  title="Decrease font size"
+                  className="rounded-md border border-[var(--border-subtle)] px-2 py-1 text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] disabled:opacity-40"
                 >
-                  {Math.round(z * 100)}%
+                  A-
                 </button>
-              ))}
+                <span className="min-w-10 text-center text-xs font-semibold text-[var(--text-primary)]">
+                  {currentFontSize}%
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setResumeFontSize(currentFontSize + 5)}
+                  disabled={currentFontSize >= 125}
+                  aria-label="Increase resume font size"
+                  title="Increase font size"
+                  className="rounded-md border border-[var(--border-subtle)] px-2 py-1 text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] disabled:opacity-40"
+                >
+                  A+
+                </button>
+              </div>
+              <div className="flex items-center gap-1 border-l border-[var(--border-subtle)] pl-2.5">
+                {[0.75, 0.85, 1].map((z) => (
+                  <button
+                    key={z}
+                    type="button"
+                    onClick={() => setPreviewZoom(z)}
+                    aria-pressed={previewZoom === z}
+                    className={`rounded-md px-2 py-1 text-xs font-medium ${
+                      previewZoom === z
+                        ? "bg-[var(--brand-soft)] text-[var(--brand)]"
+                        : "text-[var(--text-secondary)] hover:bg-[var(--bg-muted)]"
+                    }`}
+                  >
+                    {Math.round(z * 100)}%
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 

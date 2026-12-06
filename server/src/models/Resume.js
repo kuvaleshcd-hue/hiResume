@@ -84,6 +84,12 @@ const resumeSchema = new mongoose.Schema(
       type: String,
       default: "#1d4ed8",
     },
+    fontSize: {
+      type: Number,
+      min: 80,
+      max: 125,
+      default: 100,
+    },
     targetRole: {
       type: String,
       default: "",

@@ -85,6 +85,12 @@ export default function ResumePreview({ resume }) {
   const accent = /^#[0-9a-fA-F]{6}$/.test(resume?.accentColor || "")
     ? resume.accentColor
     : "#1d4ed8";
+  const rawFontSize = Number(resume?.fontSize);
+  const fontSizePct = Number.isFinite(rawFontSize)
+    ? Math.min(125, Math.max(80, rawFontSize))
+    : 100;
+  const fontScale = fontSizePct / 100;
+  const fs = (pt) => `${(pt * fontScale).toFixed(2)}pt`;
   const p = resume?.personalInfo || {};
 
   const contacts = [p.email, p.phone, p.location, p.linkedin, p.github, p.website]
@@ -116,10 +122,10 @@ export default function ResumePreview({ resume }) {
           {validExp.map((exp, idx) => (
             <div key={idx}>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <div className="text-[9.2pt] font-bold text-slate-900">
+                <div className="font-bold text-slate-900" style={{ fontSize: fs(9.2) }}>
                   {exp.company || exp.role}
                 </div>
-                <div className="text-[8.5pt] font-medium text-slate-700">
+                <div className="font-medium text-slate-700" style={{ fontSize: fs(8.5) }}>
                   {[exp.startDate, exp.current ? "Present" : exp.endDate]
                     .filter(Boolean)
                     .join(" – ")}
@@ -127,13 +133,20 @@ export default function ResumePreview({ resume }) {
                 </div>
               </div>
               {exp.role && exp.company && (
-                <div className="text-[8.6pt] italic text-slate-800">{exp.role}</div>
+                <div className="italic text-slate-800" style={{ fontSize: fs(8.6) }}>
+                  {exp.role}
+                </div>
               )}
               {exp.subtitle && (
-                <div className="text-[8.5pt] italic text-slate-600">{exp.subtitle}</div>
+                <div className="italic text-slate-600" style={{ fontSize: fs(8.5) }}>
+                  {exp.subtitle}
+                </div>
               )}
               {(exp.bullets || []).filter(Boolean).length > 0 && (
-                <ul className="mt-0.5 list-disc space-y-0.5 pl-4 text-[8.7pt] leading-snug text-slate-800">
+                <ul
+                  className="mt-0.5 list-disc space-y-0.5 pl-4 leading-snug text-slate-800"
+                  style={{ fontSize: fs(8.7) }}
+                >
                   {exp.bullets.filter(Boolean).map((b, i) => (
                     <li key={i}>
                       {renderRichText(b.replace(/^[•\-*]\s*/, ""), "", accent)}
@@ -165,7 +178,7 @@ export default function ResumePreview({ resume }) {
             return (
               <div key={idx}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <div className="text-[9.2pt] font-bold text-slate-900">
+                  <div className="font-bold text-slate-900" style={{ fontSize: fs(9.2) }}>
                     <span>{cleanName}</span>
                     {hasGh && (
                       <span className="font-normal text-slate-700">
@@ -197,19 +210,26 @@ export default function ResumePreview({ resume }) {
                     )}
                   </div>
                   {pr.date && (
-                    <div className="text-[8.5pt] font-medium text-slate-700">
+                    <div className="font-medium text-slate-700" style={{ fontSize: fs(8.5) }}>
                       {pr.date}
                     </div>
                   )}
                 </div>
                 {pr.subtitle && (
-                  <div className="text-[8.5pt] italic text-slate-600">{pr.subtitle}</div>
+                  <div className="italic text-slate-600" style={{ fontSize: fs(8.5) }}>
+                    {pr.subtitle}
+                  </div>
                 )}
                 {pr.description && (
-                  <p className="mt-0.5 text-[8.7pt] text-slate-700">{pr.description}</p>
+                  <p className="mt-0.5 text-slate-700" style={{ fontSize: fs(8.7) }}>
+                    {pr.description}
+                  </p>
                 )}
                 {(pr.bullets || []).filter(Boolean).length > 0 && (
-                  <ul className="mt-0.5 list-disc space-y-0.5 pl-4 text-[8.7pt] leading-snug text-slate-800">
+                  <ul
+                    className="mt-0.5 list-disc space-y-0.5 pl-4 leading-snug text-slate-800"
+                    style={{ fontSize: fs(8.7) }}
+                  >
                     {pr.bullets.filter(Boolean).map((b, i) => (
                       <li key={i}>
                         {renderRichText(b.replace(/^[•\-*]\s*/, ""), pr.link, accent)}
@@ -235,22 +255,24 @@ export default function ResumePreview({ resume }) {
           {validEdu.map((ed, idx) => (
             <div key={idx}>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <div className="text-[9.2pt] font-bold text-slate-900">
+                <div className="font-bold text-slate-900" style={{ fontSize: fs(9.2) }}>
                   {ed.school || "Institution"}
                 </div>
-                <div className="text-[8.5pt] font-medium text-slate-700">
+                <div className="font-medium text-slate-700" style={{ fontSize: fs(8.5) }}>
                   {[ed.startDate, ed.endDate].filter(Boolean).join(" – ")}
                 </div>
               </div>
-              <div className="text-[8.6pt] italic text-slate-800">
+              <div className="italic text-slate-800" style={{ fontSize: fs(8.6) }}>
                 {[ed.degree, ed.field].filter(Boolean).join(" in ") || "Degree"}
                 {ed.gpa ? ` · GPA ${ed.gpa}` : ""}
               </div>
               {ed.location && (
-                <div className="text-[8.4pt] text-slate-600">{ed.location}</div>
+                <div className="text-slate-600" style={{ fontSize: fs(8.4) }}>
+                  {ed.location}
+                </div>
               )}
               {(ed.highlights || []).filter(Boolean).length > 0 && (
-                <ul className="mt-0.5 list-disc pl-4 text-[8.7pt] text-slate-700">
+                <ul className="mt-0.5 list-disc pl-4 text-slate-700" style={{ fontSize: fs(8.7) }}>
                   {ed.highlights.filter(Boolean).map((h, i) => (
                     <li key={i}>{h}</li>
                   ))}
@@ -269,7 +291,7 @@ export default function ResumePreview({ resume }) {
           <h2 style={headingStyle}>Certifications</h2>
           {showRule && <div className="h-[1.2px] w-full bg-[#1e3a8a]" />}
         </div>
-        <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[8.7pt] text-slate-800">
+        <ul className="mt-1 list-disc space-y-0.5 pl-4 text-slate-800" style={{ fontSize: fs(8.7) }}>
           {validCerts.map((c, idx) => (
             <li key={idx}>
               <strong>{c.name}</strong>
@@ -288,7 +310,10 @@ export default function ResumePreview({ resume }) {
           <h2 style={headingStyle}>{achievementsTitle}</h2>
           {showRule && <div className="h-[1.2px] w-full bg-[#1e3a8a]" />}
         </div>
-        <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[8.7pt] leading-snug text-slate-800">
+        <ul
+          className="mt-1 list-disc space-y-0.5 pl-4 leading-snug text-slate-800"
+          style={{ fontSize: fs(8.7) }}
+        >
           {validAchievements.map((a, idx) => (
             <li key={idx}>{renderRichText(a.replace(/^[•\-*]\s*/, ""), "", accent)}</li>
           ))}
@@ -303,7 +328,10 @@ export default function ResumePreview({ resume }) {
           <h2 style={headingStyle}>LANGUAGES</h2>
           {showRule && <div className="h-[1.2px] w-full bg-[#1e3a8a]" />}
         </div>
-        <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[8.7pt] leading-snug text-slate-800">
+        <ul
+          className="mt-1 list-disc space-y-0.5 pl-4 leading-snug text-slate-800"
+          style={{ fontSize: fs(8.7) }}
+        >
           <li>{validLanguages.join(", ")}</li>
         </ul>
       </section>
@@ -319,7 +347,7 @@ export default function ResumePreview({ resume }) {
           {showRule && <div className="h-[1.2px] w-full bg-[#1e3a8a]" />}
         </div>
         {mode === "table" ? (
-          <table className="mt-1 w-full border-collapse text-[8.5pt]">
+          <table className="mt-1 w-full border-collapse" style={{ fontSize: fs(8.5) }}>
             <tbody>
               {validSkills.map((g, idx) => (
                 <tr key={idx}>
@@ -334,7 +362,10 @@ export default function ResumePreview({ resume }) {
             </tbody>
           </table>
         ) : mode === "bullets" ? (
-          <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[8.7pt] leading-snug text-slate-800">
+          <ul
+            className="mt-1 list-disc space-y-0.5 pl-4 leading-snug text-slate-800"
+            style={{ fontSize: fs(8.7) }}
+          >
             {validSkills.map((g, idx) => (
               <li key={idx}>
                 <strong className="text-slate-900">{g.category || "Skills"}:</strong>{" "}
@@ -343,7 +374,7 @@ export default function ResumePreview({ resume }) {
             ))}
           </ul>
         ) : mode === "inline" ? (
-          <div className="space-y-1 text-[8.8pt] text-slate-800">
+          <div className="space-y-1 text-slate-800" style={{ fontSize: fs(8.8) }}>
             {validSkills.map((g, idx) => (
               <div key={idx}>
                 <strong className="text-slate-900">{g.category || "Skills"}:</strong>{" "}
@@ -355,15 +386,16 @@ export default function ResumePreview({ resume }) {
           <div className="space-y-2">
             {validSkills.map((g, idx) => (
               <div key={idx}>
-                <div className="mb-1 text-[8.3pt] font-semibold text-slate-700">
+                <div className="mb-1 font-semibold text-slate-700" style={{ fontSize: fs(8.3) }}>
                   {g.category || "Skills"}
                 </div>
                 <div className="flex flex-wrap gap-1">
                   {g.items.filter(Boolean).map((item, i) => (
                     <span
                       key={i}
-                      className="rounded border px-1.5 py-0.5 text-[8pt] text-slate-800"
+                      className="rounded border px-1.5 py-0.5 text-slate-800"
                       style={{
+                        fontSize: fs(8),
                         borderColor: template === "bold" ? accent : "#cbd5e1",
                         backgroundColor: template === "modern" ? "#ffffff" : "#f8fafc",
                       }}
@@ -381,7 +413,7 @@ export default function ResumePreview({ resume }) {
 
   if (template === "ats") {
     const headingStyle = {
-      fontSize: "9.6pt",
+      fontSize: fs(9.6),
       fontWeight: 800,
       textTransform: "uppercase",
       letterSpacing: "0.04em",
@@ -458,13 +490,22 @@ export default function ResumePreview({ resume }) {
     }
 
     return (
-      <article className="paper-sheet mx-auto w-full max-w-[210mm] min-h-[297mm] p-6 shadow-lg sm:px-8 sm:py-6 text-[8.8pt] leading-[1.35]">
+      <article
+        className="paper-sheet mx-auto w-full max-w-[210mm] min-h-[297mm] p-6 shadow-lg sm:px-8 sm:py-6 leading-[1.35]"
+        style={{ fontSize: fs(8.8) }}
+      >
         <div className="mb-2 text-center">
-          <div className="text-[17pt] font-extrabold uppercase tracking-wide text-slate-950">
+          <div
+            className="font-extrabold uppercase tracking-wide text-slate-950"
+            style={{ fontSize: fs(17) }}
+          >
             {p.fullName || "YOUR NAME"}
           </div>
           {row1.length > 0 && (
-            <div className="mt-1 flex flex-wrap items-center justify-center gap-x-2 text-[8.8pt] text-slate-800">
+            <div
+              className="mt-1 flex flex-wrap items-center justify-center gap-x-2 text-slate-800"
+              style={{ fontSize: fs(8.8) }}
+            >
               {row1.map((item, i) => (
                 <span key={i} className="inline-flex items-center gap-2">
                   {i > 0 && <span className="text-slate-400">|</span>}
@@ -474,7 +515,10 @@ export default function ResumePreview({ resume }) {
             </div>
           )}
           {row2.length > 0 && (
-            <div className="mt-0.5 flex flex-wrap items-center justify-center gap-x-2 text-[8.8pt] text-slate-800">
+            <div
+              className="mt-0.5 flex flex-wrap items-center justify-center gap-x-2 text-slate-800"
+              style={{ fontSize: fs(8.8) }}
+            >
               {row2.map((item, i) => (
                 <span key={i} className="inline-flex items-center gap-2">
                   {i > 0 && <span className="text-slate-400">|</span>}
@@ -491,7 +535,10 @@ export default function ResumePreview({ resume }) {
               <h2 style={headingStyle}>{summaryHeading}</h2>
               <div className="h-[1.2px] w-full bg-[#1e3a8a]" />
             </div>
-            <p className="mt-1 text-justify text-[8.8pt] leading-relaxed text-slate-800">
+            <p
+              className="mt-1 text-justify leading-relaxed text-slate-800"
+              style={{ fontSize: fs(8.8) }}
+            >
               {resume.summary}
             </p>
           </section>
@@ -509,7 +556,7 @@ export default function ResumePreview({ resume }) {
 
   if (template === "classic") {
     const headingStyle = {
-      fontSize: "10.5pt",
+      fontSize: fs(10.5),
       textTransform: "uppercase",
       letterSpacing: "0.08em",
       borderBottom: "1px solid #d1d5db",
@@ -525,14 +572,16 @@ export default function ResumePreview({ resume }) {
         style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
       >
         <div className="mb-4 border-b-2 border-slate-900 pb-3 text-center">
-          <div className="text-[22pt] font-bold leading-tight text-slate-950">
+          <div className="font-bold leading-tight text-slate-950" style={{ fontSize: fs(22) }}>
             {p.fullName || "Your Name"}
           </div>
           {p.headline && (
-            <div className="mt-1 text-[10.5pt] italic text-slate-700">{p.headline}</div>
+            <div className="mt-1 italic text-slate-700" style={{ fontSize: fs(10.5) }}>
+              {p.headline}
+            </div>
           )}
           {contacts.length > 0 && (
-            <div className="mt-1.5 text-[8.8pt] text-slate-600">
+            <div className="mt-1.5 text-slate-600" style={{ fontSize: fs(8.8) }}>
               {contacts.join(" · ")}
             </div>
           )}
@@ -541,7 +590,9 @@ export default function ResumePreview({ resume }) {
         {resume?.summary && (
           <section className="mb-3">
             <h2 style={headingStyle}>{summaryHeading}</h2>
-            <p className="text-[9.5pt] leading-relaxed text-slate-800">{resume.summary}</p>
+            <p className="leading-relaxed text-slate-800" style={{ fontSize: fs(9.5) }}>
+              {resume.summary}
+            </p>
           </section>
         )}
         <ExperienceSection headingStyle={headingStyle} />
@@ -556,7 +607,7 @@ export default function ResumePreview({ resume }) {
 
   if (template === "minimal") {
     const headingStyle = {
-      fontSize: "9pt",
+      fontSize: fs(9),
       textTransform: "uppercase",
       letterSpacing: "0.14em",
       color: "#64748b",
@@ -567,16 +618,19 @@ export default function ResumePreview({ resume }) {
     return (
       <article className="paper-sheet mx-auto w-full max-w-[210mm] min-h-[297mm] p-8 shadow-lg sm:p-10">
         <div className="mb-5">
-          <div className="text-[22pt] font-bold tracking-tight text-slate-950">
+          <div className="font-bold tracking-tight text-slate-950" style={{ fontSize: fs(22) }}>
             {p.fullName || "Your Name"}
           </div>
           {p.headline && (
-            <div className="mt-0.5 text-[10.5pt] font-medium" style={{ color: accent }}>
+            <div
+              className="mt-0.5 font-medium"
+              style={{ color: accent, fontSize: fs(10.5) }}
+            >
               {p.headline}
             </div>
           )}
           {contacts.length > 0 && (
-            <div className="mt-2 text-[8.8pt] text-slate-500">
+            <div className="mt-2 text-slate-500" style={{ fontSize: fs(8.8) }}>
               {contacts.join("  |  ")}
             </div>
           )}
@@ -585,7 +639,9 @@ export default function ResumePreview({ resume }) {
         {resume?.summary && (
           <section className="mb-3">
             <h2 style={headingStyle}>{summaryHeading}</h2>
-            <p className="text-[9.5pt] leading-relaxed text-slate-700">{resume.summary}</p>
+            <p className="leading-relaxed text-slate-700" style={{ fontSize: fs(9.5) }}>
+              {resume.summary}
+            </p>
           </section>
         )}
         <SkillsSection headingStyle={headingStyle} mode="pills" />
@@ -600,7 +656,7 @@ export default function ResumePreview({ resume }) {
 
   if (template === "bold") {
     const headingStyle = {
-      fontSize: "10pt",
+      fontSize: fs(10),
       textTransform: "uppercase",
       letterSpacing: "0.06em",
       color: accent,
@@ -613,14 +669,16 @@ export default function ResumePreview({ resume }) {
     return (
       <article className="paper-sheet mx-auto w-full max-w-[210mm] min-h-[297mm] overflow-hidden shadow-lg">
         <div className="px-8 py-7 text-white sm:px-10" style={{ backgroundColor: accent }}>
-          <div className="text-[23pt] font-extrabold leading-tight">
+          <div className="font-extrabold leading-tight" style={{ fontSize: fs(23) }}>
             {p.fullName || "Your Name"}
           </div>
           {p.headline && (
-            <div className="mt-1 text-[11pt] font-medium opacity-95">{p.headline}</div>
+            <div className="mt-1 font-medium opacity-95" style={{ fontSize: fs(11) }}>
+              {p.headline}
+            </div>
           )}
           {contacts.length > 0 && (
-            <div className="mt-2.5 text-[8.8pt] opacity-90">
+            <div className="mt-2.5 opacity-90" style={{ fontSize: fs(8.8) }}>
               {contacts.join("  •  ")}
             </div>
           )}
@@ -629,7 +687,9 @@ export default function ResumePreview({ resume }) {
           {resume?.summary && (
             <section className="mb-3">
               <h2 style={headingStyle}>{summaryHeading}</h2>
-              <p className="text-[9.5pt] leading-relaxed text-slate-800">{resume.summary}</p>
+              <p className="leading-relaxed text-slate-800" style={{ fontSize: fs(9.5) }}>
+                {resume.summary}
+              </p>
             </section>
           )}
           <ExperienceSection headingStyle={headingStyle} />
@@ -645,7 +705,7 @@ export default function ResumePreview({ resume }) {
 
   // Modern Two-Column
   const headingStyle = {
-    fontSize: "9.2pt",
+    fontSize: fs(9.2),
     textTransform: "uppercase",
     letterSpacing: "0.09em",
     color: accent,
@@ -659,11 +719,14 @@ export default function ResumePreview({ resume }) {
     <article className="paper-sheet mx-auto grid w-full max-w-[210mm] min-h-[297mm] grid-cols-1 shadow-lg sm:grid-cols-[34%_66%]">
       <div className="border-r border-slate-200 bg-slate-50 p-6">
         <div className="mb-4">
-          <div className="text-[18pt] font-bold leading-tight text-slate-950">
+          <div className="font-bold leading-tight text-slate-950" style={{ fontSize: fs(18) }}>
             {p.fullName || "Your Name"}
           </div>
           {p.headline && (
-            <div className="mt-1 text-[9.5pt] font-semibold" style={{ color: accent }}>
+            <div
+              className="mt-1 font-semibold"
+              style={{ color: accent, fontSize: fs(9.5) }}
+            >
               {p.headline}
             </div>
           )}
@@ -672,7 +735,10 @@ export default function ResumePreview({ resume }) {
         {contacts.length > 0 && (
           <section className="mb-4">
             <h2 style={headingStyle}>Contact</h2>
-            <ul className="space-y-1 text-[8.4pt] text-slate-700 break-words">
+            <ul
+              className="space-y-1 text-slate-700 break-words"
+              style={{ fontSize: fs(8.4) }}
+            >
               {contacts.map((c, idx) => (
                 <li key={idx}>{c}</li>
               ))}
@@ -689,7 +755,9 @@ export default function ResumePreview({ resume }) {
         {resume?.summary && (
           <section className="mb-3">
             <h2 style={headingStyle}>{summaryHeading}</h2>
-            <p className="text-[9.5pt] leading-relaxed text-slate-800">{resume.summary}</p>
+            <p className="leading-relaxed text-slate-800" style={{ fontSize: fs(9.5) }}>
+              {resume.summary}
+            </p>
           </section>
         )}
         <ExperienceSection headingStyle={headingStyle} />
