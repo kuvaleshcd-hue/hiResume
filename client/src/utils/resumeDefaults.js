@@ -49,12 +49,123 @@ export function clampFontSize(value) {
   return Math.min(125, Math.max(80, Math.round(num)));
 }
 
+export const SECTION_ORDER_META = {
+  summary: { id: "summary", label: "Summary / Objective" },
+  education: { id: "education", label: "Education" },
+  skills: { id: "skills", label: "Skills" },
+  experience: { id: "experience", label: "Work Experience" },
+  projects: { id: "projects", label: "Projects" },
+  achievements: { id: "achievements", label: "Achievements" },
+  certifications: { id: "certifications", label: "Certifications" },
+  languages: { id: "languages", label: "Languages" },
+};
+
+const VALID_SECTION_IDS = Object.keys(SECTION_ORDER_META);
+
+export const TEMPLATE_DEFAULT_SECTION_ORDERS = {
+  ats: [
+    "summary",
+    "education",
+    "skills",
+    "experience",
+    "projects",
+    "achievements",
+    "languages",
+    "certifications",
+  ],
+  minimal: [
+    "summary",
+    "skills",
+    "experience",
+    "projects",
+    "education",
+    "certifications",
+    "achievements",
+    "languages",
+  ],
+  classic: [
+    "summary",
+    "experience",
+    "projects",
+    "skills",
+    "education",
+    "certifications",
+    "achievements",
+    "languages",
+  ],
+  bold: [
+    "summary",
+    "experience",
+    "projects",
+    "skills",
+    "education",
+    "certifications",
+    "achievements",
+    "languages",
+  ],
+  modern: [
+    "summary",
+    "experience",
+    "projects",
+    "skills",
+    "education",
+    "certifications",
+    "achievements",
+    "languages",
+  ],
+};
+
+export const SECTION_ORDER_PRESETS = [
+  {
+    id: "student",
+    label: "Student / Fresher",
+    order: [
+      "summary",
+      "education",
+      "achievements",
+      "skills",
+      "projects",
+      "experience",
+      "certifications",
+      "languages",
+    ],
+  },
+  {
+    id: "experienced",
+    label: "Experienced",
+    order: [
+      "summary",
+      "experience",
+      "skills",
+      "projects",
+      "education",
+      "achievements",
+      "certifications",
+      "languages",
+    ],
+  },
+];
+
+export function resolveSectionOrder(rawOrder, template = "ats") {
+  const defaults =
+    TEMPLATE_DEFAULT_SECTION_ORDERS[template] || TEMPLATE_DEFAULT_SECTION_ORDERS.ats;
+  const validSet = new Set(VALID_SECTION_IDS);
+  const input = Array.isArray(rawOrder) ? rawOrder.filter((id) => validSet.has(id)) : [];
+  const source = input.length > 0 ? input : defaults;
+  const deduped = Array.from(new Set(source));
+  for (const id of defaults) {
+    if (!deduped.includes(id)) deduped.push(id);
+  }
+  return deduped;
+}
+
 export function createEmptyResume(user) {
   return {
     title: "New Resume",
     template: "ats",
     accentColor: "#1d4ed8",
     fontSize: 100,
+    sectionOrder: [],
     targetRole: user?.targetRole || "Full-Stack Software Engineer",
     summaryHeading: "PROFESSIONAL SUMMARY",
     projectsTitle: "PROJECTS",

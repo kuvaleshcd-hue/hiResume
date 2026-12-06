@@ -46,6 +46,7 @@ const updateResume = async (req, res, next) => {
       "template",
       "accentColor",
       "fontSize",
+      "sectionOrder",
       "targetRole",
       "summaryHeading",
       "projectsTitle",

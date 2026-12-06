@@ -210,6 +210,82 @@ const renderLanguages = (languages = []) => {
   return `<ul class="bullets"><li>${esc(valid.join(", "))}</li></ul>`;
 };
 
+const VALID_SECTION_IDS = [
+  "summary",
+  "education",
+  "skills",
+  "experience",
+  "projects",
+  "achievements",
+  "certifications",
+  "languages",
+];
+
+const TEMPLATE_DEFAULT_ORDERS = {
+  ats: [
+    "summary",
+    "education",
+    "skills",
+    "experience",
+    "projects",
+    "achievements",
+    "languages",
+    "certifications",
+  ],
+  minimal: [
+    "summary",
+    "skills",
+    "experience",
+    "projects",
+    "education",
+    "certifications",
+    "achievements",
+    "languages",
+  ],
+  classic: [
+    "summary",
+    "experience",
+    "projects",
+    "skills",
+    "education",
+    "certifications",
+    "achievements",
+    "languages",
+  ],
+  bold: [
+    "summary",
+    "experience",
+    "projects",
+    "skills",
+    "education",
+    "certifications",
+    "achievements",
+    "languages",
+  ],
+  modern: [
+    "summary",
+    "experience",
+    "projects",
+    "skills",
+    "education",
+    "certifications",
+    "achievements",
+    "languages",
+  ],
+};
+
+function resolveSectionOrder(rawOrder, template = "ats") {
+  const defaults = TEMPLATE_DEFAULT_ORDERS[template] || TEMPLATE_DEFAULT_ORDERS.ats;
+  const validSet = new Set(VALID_SECTION_IDS);
+  const input = Array.isArray(rawOrder) ? rawOrder.filter((id) => validSet.has(id)) : [];
+  const source = input.length > 0 ? input : defaults;
+  const deduped = Array.from(new Set(source));
+  for (const id of defaults) {
+    if (!deduped.includes(id)) deduped.push(id);
+  }
+  return deduped;
+}
+
 function buildResumeHtml(resume = {}) {
   const template = ["ats", "classic", "modern", "minimal", "bold"].includes(
     resume.template
@@ -260,6 +336,13 @@ function buildResumeHtml(resume = {}) {
     ? `<section class="section"><h2>LANGUAGES</h2>${langHtml}</section>`
     : "";
 
+  const sectionOrder = resolveSectionOrder(resume.sectionOrder, template);
+  const renderOrderedSections = (blocks, filterIds = null) =>
+    sectionOrder
+      .filter((id) => (!filterIds || filterIds.has(id)) && Boolean(blocks[id]))
+      .map((id) => blocks[id])
+      .join("\n");
+
   let bodyHtml = "";
   let templateCss = "";
 
@@ -301,19 +384,24 @@ function buildResumeHtml(resume = {}) {
       ? `<section class="section"><h2>TECHNICAL SKILLS</h2>${skillsHtml}</section>`
       : "";
 
+    const orderedBody = renderOrderedSections({
+      summary: summaryBlock,
+      education: eduBlock,
+      skills: skillsBlock,
+      experience: expBlock,
+      projects: projBlock,
+      achievements: achBlock,
+      certifications: certBlock,
+      languages: langBlock,
+    });
+
     bodyHtml = `
       <header class="ats-header">
         <h1>${esc((p.fullName || "YOUR NAME").toUpperCase())}</h1>
         ${row1Tokens.length ? `<div class="ats-subline">${row1Tokens.join(" &nbsp;|&nbsp; ")}</div>` : ""}
         ${row2Tokens.length ? `<div class="ats-subline">${row2Tokens.join(" &nbsp;|&nbsp; ")}</div>` : ""}
       </header>
-      ${summaryBlock}
-      ${eduBlock}
-      ${skillsBlock}
-      ${expBlock}
-      ${projBlock}
-      ${achBlock}
-      ${langBlock}
+      ${orderedBody}
     `;
     templateCss = `
       body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; padding: 8mm 14mm; color: #0f172a; font-size: ${pt(8.8)}; line-height: 1.34; }
@@ -336,19 +424,23 @@ function buildResumeHtml(resume = {}) {
     const skillsBlock = skillsHtml
       ? `<section class="section"><h2>Skills</h2>${skillsHtml}</section>`
       : "";
+    const orderedBody = renderOrderedSections({
+      summary: summaryBlock,
+      experience: expBlock,
+      projects: projBlock,
+      skills: skillsBlock,
+      education: eduBlock,
+      certifications: certBlock,
+      achievements: achBlock,
+      languages: langBlock,
+    });
     bodyHtml = `
       <header class="classic-header">
         <h1>${esc(p.fullName || "Your Name")}</h1>
         ${p.headline ? `<div class="headline">${esc(p.headline)}</div>` : ""}
         <div class="contacts">${contacts.map((c) => `<span>${esc(c)}</span>`).join(" · ")}</div>
       </header>
-      ${summaryBlock}
-      ${expBlock}
-      ${projBlock}
-      ${skillsBlock}
-      ${eduBlock}
-      ${certBlock}
-      ${achBlock}
+      ${orderedBody}
     `;
     templateCss = `
       body { font-family: Georgia, "Times New Roman", serif; padding: 14mm 16mm; color: #111827; }
@@ -363,19 +455,23 @@ function buildResumeHtml(resume = {}) {
     const skillsBlock = skillsHtml
       ? `<section class="section"><h2>Skills</h2>${skillsHtml}</section>`
       : "";
+    const orderedBody = renderOrderedSections({
+      summary: summaryBlock,
+      skills: skillsBlock,
+      experience: expBlock,
+      projects: projBlock,
+      education: eduBlock,
+      certifications: certBlock,
+      achievements: achBlock,
+      languages: langBlock,
+    });
     bodyHtml = `
       <header class="min-header">
         <h1>${esc(p.fullName || "Your Name")}</h1>
         ${p.headline ? `<div class="headline">${esc(p.headline)}</div>` : ""}
         <div class="contacts">${contacts.map((c) => `<span>${esc(c)}</span>`).join(" &nbsp;|&nbsp; ")}</div>
       </header>
-      ${summaryBlock}
-      ${skillsBlock}
-      ${expBlock}
-      ${projBlock}
-      ${eduBlock}
-      ${certBlock}
-      ${achBlock}
+      ${orderedBody}
     `;
     templateCss = `
       body { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; padding: 15mm 16mm; color: #0f172a; }
@@ -392,6 +488,16 @@ function buildResumeHtml(resume = {}) {
     const skillsBlock = skillsHtml
       ? `<section class="section"><h2>Core Competencies</h2>${skillsHtml}</section>`
       : "";
+    const orderedBody = renderOrderedSections({
+      summary: summaryBlock,
+      experience: expBlock,
+      projects: projBlock,
+      skills: skillsBlock,
+      education: eduBlock,
+      certifications: certBlock,
+      achievements: achBlock,
+      languages: langBlock,
+    });
     bodyHtml = `
       <header class="bold-banner">
         <h1>${esc(p.fullName || "Your Name")}</h1>
@@ -399,13 +505,7 @@ function buildResumeHtml(resume = {}) {
         <div class="contacts">${contacts.map((c) => `<span>${esc(c)}</span>`).join(" &nbsp;•&nbsp; ")}</div>
       </header>
       <div class="bold-body">
-        ${summaryBlock}
-        ${expBlock}
-        ${projBlock}
-        ${skillsBlock}
-        ${eduBlock}
-        ${certBlock}
-        ${achBlock}
+        ${orderedBody}
       </div>
     `;
     templateCss = `
@@ -421,6 +521,20 @@ function buildResumeHtml(resume = {}) {
     `;
   } else {
     const skillsHtml = renderSkillsList(resume.skills, "pills");
+    const sidebarOrder = new Set(["skills", "education", "certifications", "languages"]);
+    const mainOrder = new Set(["summary", "experience", "projects", "achievements"]);
+    const modernBlocks = {
+      skills: skillsHtml ? `<section class="side-sec"><h2>Skills</h2>${skillsHtml}</section>` : "",
+      education: eduHtml ? `<section class="side-sec"><h2>Education</h2>${eduHtml}</section>` : "",
+      certifications: certHtml
+        ? `<section class="side-sec"><h2>Certifications</h2>${certHtml}</section>`
+        : "",
+      languages: langHtml ? `<section class="side-sec"><h2>Languages</h2>${langHtml}</section>` : "",
+      summary: summaryBlock,
+      experience: expBlock,
+      projects: projBlock,
+      achievements: achBlock,
+    };
     bodyHtml = `
       <div class="modern-grid">
         <aside class="modern-side">
@@ -432,15 +546,10 @@ function buildResumeHtml(resume = {}) {
             <h2>Contact</h2>
             <ul class="contact-list">${contacts.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>
           </section>
-          ${skillsHtml ? `<section class="side-sec"><h2>Skills</h2>${skillsHtml}</section>` : ""}
-          ${eduHtml ? `<section class="side-sec"><h2>Education</h2>${eduHtml}</section>` : ""}
-          ${certHtml ? `<section class="side-sec"><h2>Certifications</h2>${certHtml}</section>` : ""}
+          ${renderOrderedSections(modernBlocks, sidebarOrder)}
         </aside>
         <main class="modern-main">
-          ${summaryBlock}
-          ${expBlock}
-          ${projBlock}
-          ${achBlock}
+          ${renderOrderedSections(modernBlocks, mainOrder)}
         </main>
       </div>
     `;

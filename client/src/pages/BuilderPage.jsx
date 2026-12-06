@@ -2,11 +2,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   AlertCircle,
+  ArrowDown,
+  ArrowUp,
   Award,
   CheckCircle2,
   Download,
   Palette,
   Plus,
+  RotateCcw,
   Save,
   Sparkles,
   Trash2,
@@ -19,6 +22,10 @@ import {
   clampFontSize,
   createEmptyResume,
   FONT_SIZE_PRESETS,
+  resolveSectionOrder,
+  SECTION_ORDER_META,
+  SECTION_ORDER_PRESETS,
+  TEMPLATE_DEFAULT_SECTION_ORDERS,
   TEMPLATES,
 } from "../utils/resumeDefaults";
 import ResumePreview from "../templates/ResumePreview";
@@ -94,6 +101,8 @@ export default function BuilderPage() {
   const [expNotes, setExpNotes] = useState({});
   const [suggestedSkills, setSuggestedSkills] = useState([]);
   const [previewZoom, setPreviewZoom] = useState(0.85);
+  const [reorderStatus, setReorderStatus] = useState("");
+  const sectionBtnRefs = useRef({});
 
   useEffect(() => {
     if (!id) {
@@ -328,6 +337,73 @@ export default function BuilderPage() {
   const currentFontSize = clampFontSize(resume.fontSize ?? 100);
   const setResumeFontSize = (nextSize) => {
     setResume((prev) => ({ ...prev, fontSize: clampFontSize(nextSize) }));
+  };
+
+  const currentSectionOrder = resolveSectionOrder(
+    resume.sectionOrder,
+    resume.template || "ats"
+  );
+
+  const hasSectionContent = (sectionId) => {
+    switch (sectionId) {
+      case "summary":
+        return Boolean(String(resume.summary || "").trim());
+      case "education":
+        return (resume.education || []).some((ed) => ed.school || ed.degree);
+      case "skills":
+        return (resume.skills || []).some((g) => (g.items || []).filter(Boolean).length > 0);
+      case "experience":
+        return (resume.experience || []).some((e) => e.role || e.company);
+      case "projects":
+        return (resume.projects || []).some((p) => p.name);
+      case "achievements":
+        return (resume.achievements || []).some(Boolean);
+      case "certifications":
+        return (resume.certifications || []).some((c) => c.name);
+      case "languages":
+        return (resume.languages || []).some((l) => String(l || "").trim());
+      default:
+        return false;
+    }
+  };
+
+  const moveSection = (index, delta) => {
+    const targetIdx = index + delta;
+    if (targetIdx < 0 || targetIdx >= currentSectionOrder.length) return;
+    const nextOrder = [...currentSectionOrder];
+    const [movedId] = nextOrder.splice(index, 1);
+    nextOrder.splice(targetIdx, 0, movedId);
+
+    setResume((prev) => ({ ...prev, sectionOrder: nextOrder }));
+    const label = SECTION_ORDER_META[movedId]?.label || movedId;
+    setReorderStatus(
+      `Moved ${label} to position ${targetIdx + 1} of ${nextOrder.length}.`
+    );
+
+    requestAnimationFrame(() => {
+      const hitBoundary =
+        (delta < 0 && targetIdx === 0) ||
+        (delta > 0 && targetIdx === nextOrder.length - 1);
+      const focusDir = hitBoundary ? (delta < 0 ? "down" : "up") : delta < 0 ? "up" : "down";
+      const btn = sectionBtnRefs.current[`${movedId}-${focusDir}`];
+      btn?.focus({ preventScroll: true });
+    });
+  };
+
+  const applySectionPreset = (order, presetLabel) => {
+    const resolved = resolveSectionOrder(order, resume.template || "ats");
+    setResume((prev) => ({ ...prev, sectionOrder: resolved }));
+    setReorderStatus(`Applied ${presetLabel} section order.`);
+  };
+
+  const resetSectionOrder = () => {
+    const defaults =
+      TEMPLATE_DEFAULT_SECTION_ORDERS[resume.template || "ats"] ||
+      TEMPLATE_DEFAULT_SECTION_ORDERS.ats;
+    setResume((prev) => ({ ...prev, sectionOrder: [] }));
+    setReorderStatus(
+      `Reset section order to ${resume.template || "ats"} template default (${defaults.length} sections).`
+    );
   };
 
   const handleSelectSection = (sectionId) => {
@@ -1479,6 +1555,118 @@ export default function BuilderPage() {
                   </div>
                 </div>
 
+                <div className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h2 className="text-sm font-semibold">Section Order</h2>
+                      <p className="text-xs text-[var(--text-secondary)]">
+                        Customize the order sections appear on your resume and exported PDF.
+                      </p>
+                    </div>
+                    {Array.isArray(resume.sectionOrder) && resume.sectionOrder.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={resetSectionOrder}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline underline-offset-2"
+                      >
+                        <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                        <span>Reset Default</span>
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {SECTION_ORDER_PRESETS.map((preset) => {
+                      const active =
+                        JSON.stringify(currentSectionOrder) === JSON.stringify(preset.order);
+                      return (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          onClick={() => applySectionPreset(preset.order, preset.label)}
+                          aria-pressed={active}
+                          className={`rounded-full border px-3 py-1 text-xs font-medium ${
+                            active
+                              ? "border-[var(--brand)] bg-[var(--brand-soft)] text-[var(--brand)]"
+                              : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
+                          }`}
+                        >
+                          {preset.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {resume.template === "modern" && (
+                    <p className="text-[11px] text-[var(--text-secondary)]">
+                      In Modern Two-Column, Skills/Education/Certifications/Languages order
+                      inside the sidebar and Summary/Experience/Projects/Achievements order inside
+                      the main column.
+                    </p>
+                  )}
+
+                  <p role="status" className="visually-hidden">
+                    {reorderStatus}
+                  </p>
+
+                  <ol className="space-y-1.5">
+                    {currentSectionOrder.map((secId, idx) => {
+                      const meta = SECTION_ORDER_META[secId] || { id: secId, label: secId };
+                      const populated = hasSectionContent(secId);
+                      const isFirst = idx === 0;
+                      const isLast = idx === currentSectionOrder.length - 1;
+                      return (
+                        <li
+                          key={secId}
+                          className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2"
+                        >
+                          <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[var(--bg-muted)] text-xs font-bold text-[var(--text-secondary)]">
+                            {idx + 1}
+                          </span>
+                          <div className="flex min-w-0 items-center gap-2">
+                            <span className="truncate text-xs font-semibold text-[var(--text-primary)]">
+                              {meta.label}
+                            </span>
+                            {!populated && (
+                              <span className="shrink-0 rounded-full bg-[var(--bg-muted)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
+                                Empty
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <button
+                              ref={(el) => {
+                                sectionBtnRefs.current[`${secId}-up`] = el;
+                              }}
+                              type="button"
+                              disabled={isFirst}
+                              onClick={() => moveSection(idx, -1)}
+                              aria-label={`Move ${meta.label} up`}
+                              title="Move up"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)] disabled:opacity-35"
+                            >
+                              <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                            <button
+                              ref={(el) => {
+                                sectionBtnRefs.current[`${secId}-down`] = el;
+                              }}
+                              type="button"
+                              disabled={isLast}
+                              onClick={() => moveSection(idx, 1)}
+                              aria-label={`Move ${meta.label} down`}
+                              title="Move down"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)] disabled:opacity-35"
+                            >
+                              <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </div>
+
                 <div>
                   <h2 className="mb-2 text-sm font-semibold">Accent Color</h2>
                   <div className="flex flex-wrap gap-2">
@@ -1573,6 +1761,118 @@ export default function BuilderPage() {
                       );
                     })}
                   </div>
+                </div>
+
+                <div className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h2 className="text-sm font-semibold">Section Order</h2>
+                      <p className="text-xs text-[var(--text-secondary)]">
+                        Customize the order sections appear on your resume and exported PDF.
+                      </p>
+                    </div>
+                    {Array.isArray(resume.sectionOrder) && resume.sectionOrder.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={resetSectionOrder}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline underline-offset-2"
+                      >
+                        <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                        <span>Reset Default</span>
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {SECTION_ORDER_PRESETS.map((preset) => {
+                      const active =
+                        JSON.stringify(currentSectionOrder) === JSON.stringify(preset.order);
+                      return (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          onClick={() => applySectionPreset(preset.order, preset.label)}
+                          aria-pressed={active}
+                          className={`rounded-full border px-3 py-1 text-xs font-medium ${
+                            active
+                              ? "border-[var(--brand)] bg-[var(--brand-soft)] text-[var(--brand)]"
+                              : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
+                          }`}
+                        >
+                          {preset.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {resume.template === "modern" && (
+                    <p className="text-[11px] text-[var(--text-secondary)]">
+                      In Modern Two-Column, Skills/Education/Certifications/Languages order
+                      inside the sidebar and Summary/Experience/Projects/Achievements order inside
+                      the main column.
+                    </p>
+                  )}
+
+                  <p role="status" className="visually-hidden">
+                    {reorderStatus}
+                  </p>
+
+                  <ol className="space-y-1.5">
+                    {currentSectionOrder.map((secId, idx) => {
+                      const meta = SECTION_ORDER_META[secId] || { id: secId, label: secId };
+                      const populated = hasSectionContent(secId);
+                      const isFirst = idx === 0;
+                      const isLast = idx === currentSectionOrder.length - 1;
+                      return (
+                        <li
+                          key={secId}
+                          className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2"
+                        >
+                          <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[var(--bg-muted)] text-xs font-bold text-[var(--text-secondary)]">
+                            {idx + 1}
+                          </span>
+                          <div className="flex min-w-0 items-center gap-2">
+                            <span className="truncate text-xs font-semibold text-[var(--text-primary)]">
+                              {meta.label}
+                            </span>
+                            {!populated && (
+                              <span className="shrink-0 rounded-full bg-[var(--bg-muted)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
+                                Empty
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <button
+                              ref={(el) => {
+                                sectionBtnRefs.current[`${secId}-up`] = el;
+                              }}
+                              type="button"
+                              disabled={isFirst}
+                              onClick={() => moveSection(idx, -1)}
+                              aria-label={`Move ${meta.label} up`}
+                              title="Move up"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)] disabled:opacity-35"
+                            >
+                              <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                            <button
+                              ref={(el) => {
+                                sectionBtnRefs.current[`${secId}-down`] = el;
+                              }}
+                              type="button"
+                              disabled={isLast}
+                              onClick={() => moveSection(idx, 1)}
+                              aria-label={`Move ${meta.label} down`}
+                              title="Move down"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)] disabled:opacity-35"
+                            >
+                              <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ol>
                 </div>
 
                 <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4">

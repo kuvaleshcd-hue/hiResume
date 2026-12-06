@@ -90,6 +90,10 @@ const resumeSchema = new mongoose.Schema(
       max: 125,
       default: 100,
     },
+    sectionOrder: {
+      type: [String],
+      default: [],
+    },
     targetRole: {
       type: String,
       default: "",

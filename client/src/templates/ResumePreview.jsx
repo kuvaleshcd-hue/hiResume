@@ -1,3 +1,5 @@
+import { resolveSectionOrder } from "../utils/resumeDefaults";
+
 function normalizeUrl(raw = "") {
   const s = String(raw || "").trim();
   if (!s) return "";
@@ -110,6 +112,75 @@ export default function ResumePreview({ resume }) {
   const summaryHeading = resume?.summaryHeading || "PROFESSIONAL SUMMARY";
   const projectsTitle = resume?.projectsTitle || "PROJECTS";
   const achievementsTitle = resume?.achievementsTitle || "HONORS & ACHIEVEMENTS";
+  const sectionOrder = resolveSectionOrder(resume?.sectionOrder, template);
+
+  const SummarySection = ({ headingStyle, showRule = false, textClass = "text-slate-800", size = 9.5 }) =>
+    resume?.summary ? (
+      <section className={showRule ? "mb-2.5" : "mb-3"}>
+        <div className={showRule ? "mb-1" : ""}>
+          <h2 style={headingStyle}>{summaryHeading}</h2>
+          {showRule && <div className="h-[1.2px] w-full bg-[#1e3a8a]" />}
+        </div>
+        <p
+          className={`${showRule ? "mt-1 text-justify" : ""} leading-relaxed ${textClass}`}
+          style={{ fontSize: fs(size) }}
+        >
+          {resume.summary}
+        </p>
+      </section>
+    ) : null;
+
+  const renderOrderedSections = (
+    { headingStyle, showRule = false, skillMode = "pills", compact = false, summarySize = 9.5, summaryTextClass = "text-slate-800" },
+    allowedIds = null
+  ) => {
+    const map = {
+      summary: (
+        <SummarySection
+          key="summary"
+          headingStyle={headingStyle}
+          showRule={showRule}
+          size={summarySize}
+          textClass={summaryTextClass}
+        />
+      ),
+      education: (
+        <EducationSection
+          key="education"
+          headingStyle={headingStyle}
+          compact={compact}
+          showRule={showRule}
+        />
+      ),
+      skills: (
+        <SkillsSection
+          key="skills"
+          headingStyle={headingStyle}
+          mode={skillMode}
+          showRule={showRule}
+        />
+      ),
+      experience: (
+        <ExperienceSection key="experience" headingStyle={headingStyle} showRule={showRule} />
+      ),
+      projects: (
+        <ProjectsSection key="projects" headingStyle={headingStyle} showRule={showRule} />
+      ),
+      achievements: (
+        <AchievementsSection key="achievements" headingStyle={headingStyle} showRule={showRule} />
+      ),
+      certifications: (
+        <CertSection key="certifications" headingStyle={headingStyle} showRule={showRule} />
+      ),
+      languages: (
+        <LanguagesSection key="languages" headingStyle={headingStyle} showRule={showRule} />
+      ),
+    };
+
+    return sectionOrder
+      .filter((id) => !allowedIds || allowedIds.has(id))
+      .map((id) => map[id]);
+  };
 
   const ExperienceSection = ({ headingStyle, showRule = false }) =>
     validExp.length > 0 ? (
@@ -529,27 +600,12 @@ export default function ResumePreview({ resume }) {
           )}
         </div>
 
-        {resume?.summary && (
-          <section className="mb-2.5">
-            <div className="mb-1">
-              <h2 style={headingStyle}>{summaryHeading}</h2>
-              <div className="h-[1.2px] w-full bg-[#1e3a8a]" />
-            </div>
-            <p
-              className="mt-1 text-justify leading-relaxed text-slate-800"
-              style={{ fontSize: fs(8.8) }}
-            >
-              {resume.summary}
-            </p>
-          </section>
-        )}
-
-        <EducationSection headingStyle={headingStyle} showRule />
-        <SkillsSection headingStyle={headingStyle} mode="bullets" showRule />
-        <ExperienceSection headingStyle={headingStyle} showRule />
-        <ProjectsSection headingStyle={headingStyle} showRule />
-        <AchievementsSection headingStyle={headingStyle} showRule />
-        <LanguagesSection headingStyle={headingStyle} showRule />
+        {renderOrderedSections({
+          headingStyle,
+          showRule: true,
+          skillMode: "bullets",
+          summarySize: 8.8,
+        })}
       </article>
     );
   }
@@ -587,20 +643,7 @@ export default function ResumePreview({ resume }) {
           )}
         </div>
 
-        {resume?.summary && (
-          <section className="mb-3">
-            <h2 style={headingStyle}>{summaryHeading}</h2>
-            <p className="leading-relaxed text-slate-800" style={{ fontSize: fs(9.5) }}>
-              {resume.summary}
-            </p>
-          </section>
-        )}
-        <ExperienceSection headingStyle={headingStyle} />
-        <ProjectsSection headingStyle={headingStyle} />
-        <SkillsSection headingStyle={headingStyle} mode="inline" />
-        <EducationSection headingStyle={headingStyle} />
-        <CertSection headingStyle={headingStyle} />
-        <AchievementsSection headingStyle={headingStyle} />
+        {renderOrderedSections({ headingStyle, skillMode: "inline" })}
       </article>
     );
   }
@@ -636,20 +679,11 @@ export default function ResumePreview({ resume }) {
           )}
         </div>
 
-        {resume?.summary && (
-          <section className="mb-3">
-            <h2 style={headingStyle}>{summaryHeading}</h2>
-            <p className="leading-relaxed text-slate-700" style={{ fontSize: fs(9.5) }}>
-              {resume.summary}
-            </p>
-          </section>
-        )}
-        <SkillsSection headingStyle={headingStyle} mode="pills" />
-        <ExperienceSection headingStyle={headingStyle} />
-        <ProjectsSection headingStyle={headingStyle} />
-        <EducationSection headingStyle={headingStyle} />
-        <CertSection headingStyle={headingStyle} />
-        <AchievementsSection headingStyle={headingStyle} />
+        {renderOrderedSections({
+          headingStyle,
+          skillMode: "pills",
+          summaryTextClass: "text-slate-700",
+        })}
       </article>
     );
   }
@@ -684,20 +718,7 @@ export default function ResumePreview({ resume }) {
           )}
         </div>
         <div className="p-8 sm:px-10 sm:py-7">
-          {resume?.summary && (
-            <section className="mb-3">
-              <h2 style={headingStyle}>{summaryHeading}</h2>
-              <p className="leading-relaxed text-slate-800" style={{ fontSize: fs(9.5) }}>
-                {resume.summary}
-              </p>
-            </section>
-          )}
-          <ExperienceSection headingStyle={headingStyle} />
-          <ProjectsSection headingStyle={headingStyle} />
-          <SkillsSection headingStyle={headingStyle} mode="pills" />
-          <EducationSection headingStyle={headingStyle} />
-          <CertSection headingStyle={headingStyle} />
-          <AchievementsSection headingStyle={headingStyle} />
+          {renderOrderedSections({ headingStyle, skillMode: "pills" })}
         </div>
       </article>
     );
@@ -746,23 +767,17 @@ export default function ResumePreview({ resume }) {
           </section>
         )}
 
-        <SkillsSection headingStyle={headingStyle} mode="pills" />
-        <EducationSection headingStyle={headingStyle} compact />
-        <CertSection headingStyle={headingStyle} />
+        {renderOrderedSections(
+          { headingStyle, skillMode: "pills", compact: true },
+          new Set(["skills", "education", "certifications", "languages"])
+        )}
       </div>
 
       <div className="p-6 sm:p-7">
-        {resume?.summary && (
-          <section className="mb-3">
-            <h2 style={headingStyle}>{summaryHeading}</h2>
-            <p className="leading-relaxed text-slate-800" style={{ fontSize: fs(9.5) }}>
-              {resume.summary}
-            </p>
-          </section>
+        {renderOrderedSections(
+          { headingStyle },
+          new Set(["summary", "experience", "projects", "achievements"])
         )}
-        <ExperienceSection headingStyle={headingStyle} />
-        <ProjectsSection headingStyle={headingStyle} />
-        <AchievementsSection headingStyle={headingStyle} />
       </div>
     </article>
   );
