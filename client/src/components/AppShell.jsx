@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import {
-  Cpu,
   FileCheck2,
   FileText,
   LayoutDashboard,
@@ -41,7 +40,7 @@ function applyThemeChoice(choice) {
 }
 
 export default function AppShell() {
-  const { user, logout, aiStatus, refreshAiStatus } = useAuth();
+  const { user, logout } = useAuth();
   const location = useLocation();
   const [themePref, setThemePref] = useState(getActiveThemeState);
   const [systemDark, setSystemDark] = useState(() =>
@@ -99,17 +98,6 @@ export default function AppShell() {
     { to: "/settings", label: "Settings", icon: Settings },
   ];
 
-  const isGroq = aiStatus.provider === "groq";
-  const providerLabel = isGroq ? "Groq" : "Ollama";
-  const activeModel =
-    (isGroq
-      ? user?.preferredModel && !user.preferredModel.includes(":")
-        ? user.preferredModel
-        : aiStatus.defaultModel
-      : user?.preferredModel && user.preferredModel.includes(":")
-        ? user.preferredModel
-        : aiStatus.defaultModel) || (isGroq ? "qwen/qwen3.8-27b" : "qwen2.5:7b");
-
   const isBuilderRoute = location.pathname.startsWith("/builder");
 
   return (
@@ -159,22 +147,6 @@ export default function AppShell() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={refreshAiStatus}
-              title={`Refresh ${providerLabel} AI connection`}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${
-                aiStatus.available
-                  ? "border-emerald-600/25 bg-[var(--success-soft)] text-[var(--success)]"
-                  : "border-amber-600/30 bg-[var(--warning-soft)] text-[var(--warning)]"
-              }`}
-            >
-              <Cpu className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>
-                {aiStatus.available ? `${providerLabel}: ${activeModel}` : `${providerLabel} Offline`}
-              </span>
-            </button>
-
             <button
               type="button"
               onClick={toggleQuickTheme}

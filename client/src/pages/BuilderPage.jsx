@@ -540,14 +540,9 @@ export default function BuilderPage() {
         </div>
       </div>
 
-      {status && (
-        <div
-          role="status"
-          className="shrink-0 rounded-xl border border-emerald-600/30 bg-[var(--success-soft)] px-4 py-2 text-sm text-[var(--success)]"
-        >
-          {status}
-        </div>
-      )}
+      <div role="status" className="visually-hidden">
+        {status}
+      </div>
 
       {error && (
         <div
