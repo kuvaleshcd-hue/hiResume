@@ -2,7 +2,7 @@
 
 A full-stack AI Resume Builder, ATS Reviewer, Job Description Matcher, Cover Letter Studio, and Puppeteer PDF Exporter powered by **MongoDB (Atlas / Local), Express 5, React 19, Vite 8, Tailwind CSS v4, JWT, Puppeteer, Groq Cloud AI (`qwen/qwen3.8-27b`), and local Ollama (`qwen2.5:7b`)**.
 
-## Live Demo
+## Live Demo.
 
 - **Live Website:** https://hi-resume-kappa.vercel.app
 - **Backend API Health:** https://hiresume-xakm.onrender.com/api/health
