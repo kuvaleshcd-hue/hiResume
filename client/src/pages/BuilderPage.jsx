@@ -216,6 +216,50 @@ export default function BuilderPage() {
     }
   };
 
+  const handleGenerateProjectBullets = async (index) => {
+    const proj = resume.projects[index];
+    if (!proj?.link || !String(proj.link).trim()) {
+      setError("Enter a public GitHub repository URL for this project first.");
+      return;
+    }
+    setAiBusy(`proj-${index}`);
+    setError("");
+    try {
+      const data = await aiApi.generateProjectBullets({
+        githubUrl: proj.link,
+        projectName: proj.name,
+        techStack: proj.techStack,
+        targetRole: resume.targetRole,
+      });
+      setResume((prev) => {
+        const next = [...prev.projects];
+        const current = next[index];
+        if (!current) return prev;
+        next[index] = {
+          ...current,
+          name: current.name?.trim() ? current.name : data.suggestedName || current.name,
+          techStack:
+            current.techStack?.length > 0
+              ? current.techStack
+              : data.suggestedTechStack || current.techStack,
+          demoLink:
+            current.demoLink?.trim() || !/^https?:\/\//i.test(data.repo?.homepage || "")
+              ? current.demoLink
+              : data.repo.homepage,
+          bullets: data.bullets?.length ? data.bullets : current.bullets,
+        };
+        return { ...prev, projects: next };
+      });
+      setStatus(
+        `Generated 2 bullets from ${data.repo?.fullName || "GitHub"} using ${data.model}.`
+      );
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setAiBusy("");
+    }
+  };
+
   const handleSuggestSkills = async () => {
     setAiBusy("skills");
     setError("");
@@ -1018,9 +1062,29 @@ export default function BuilderPage() {
                       </div>
                     </div>
                     <div>
-                      <label htmlFor={`proj-bullets-${idx}`} className="mb-1 block text-xs font-medium">
-                        Bullets (one per line; supports • GitHub and • Live Demo)
-                      </label>
+                      <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+                        <label htmlFor={`proj-bullets-${idx}`} className="block text-xs font-medium">
+                          Bullets (one per line; supports • GitHub and • Live Demo)
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => handleGenerateProjectBullets(idx)}
+                          disabled={aiBusy === `proj-${idx}` || !String(proj.link || "").trim()}
+                          title={
+                            String(proj.link || "").trim()
+                              ? "Fetch repo details and write 2 ATS bullets with AI"
+                              : "Paste a GitHub Repository URL below first"
+                          }
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--brand)] px-2.5 py-1 text-xs font-semibold text-[var(--brand-contrast)] disabled:opacity-50"
+                        >
+                          <Wand2 className="h-3 w-3" aria-hidden="true" />
+                          <span>
+                            {aiBusy === `proj-${idx}`
+                              ? "Reading GitHub..."
+                              : "AI 2 Bullets from GitHub"}
+                          </span>
+                        </button>
+                      </div>
                       <textarea
                         id={`proj-bullets-${idx}`}
                         rows={3}
@@ -1042,7 +1106,7 @@ export default function BuilderPage() {
                           value={proj.link || ""}
                           onChange={(e) => updateProjectField(idx, "link", e.target.value)}
                           className="field-input text-xs"
-                          placeholder="https://github.com/..."
+                          placeholder="https://github.com/username/repo"
                         />
                       </div>
                       <div>

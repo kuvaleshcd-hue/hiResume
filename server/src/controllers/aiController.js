@@ -62,6 +62,28 @@ const enhanceBullets = async (req, res, next) => {
   }
 };
 
+const generateProjectBullets = async (req, res, next) => {
+  try {
+    const { githubUrl, projectName, techStack, targetRole } = req.body;
+    if (!githubUrl || !String(githubUrl).trim()) {
+      return res
+        .status(400)
+        .json({ error: "Please enter a GitHub repository URL first." });
+    }
+
+    const result = await atsService.generateProjectBulletsFromGitHub({
+      githubUrl,
+      projectName,
+      techStack,
+      targetRole,
+      model: resolveModel(req),
+    });
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+
 const suggestSkills = async (req, res, next) => {
   try {
     const { resume } = await resolveResumeContext(req);
@@ -225,6 +247,7 @@ module.exports = {
   getAiStatus,
   generateSummary,
   enhanceBullets,
+  generateProjectBullets,
   suggestSkills,
   generateDraft,
   matchJobDescription,

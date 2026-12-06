@@ -3,6 +3,7 @@ const {
   getAiStatus,
   generateSummary,
   enhanceBullets,
+  generateProjectBullets,
   suggestSkills,
   generateDraft,
   matchJobDescription,
@@ -19,6 +20,7 @@ router.get("/status", getAiStatus);
 router.use(protect, aiLimiter);
 router.post("/summary", generateSummary);
 router.post("/bullets", enhanceBullets);
+router.post("/project-bullets", generateProjectBullets);
 router.post("/skills", suggestSkills);
 router.post("/draft", generateDraft);
 router.post("/job-match", matchJobDescription);

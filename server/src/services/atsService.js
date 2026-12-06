@@ -1,5 +1,5 @@
 const { generateChat, generateJson } = require("./aiService");
-const { fetchGitHubContext } = require("./githubService");
+const { fetchGitHubContext, fetchGitHubRepoContext } = require("./githubService");
 const { clampScore, sanitizeStringArray } = require("../utils/jsonHelper");
 
 const STOPWORDS = new Set([
@@ -737,6 +737,74 @@ ${resumeText || "No detailed resume provided yet; craft a clean adaptable letter
   };
 }
 
+async function generateProjectBulletsFromGitHub({
+  githubUrl,
+  projectName,
+  techStack = [],
+  targetRole,
+  model,
+}) {
+  const repoInfo = await fetchGitHubRepoContext(githubUrl);
+  const stackHint = Array.from(
+    new Set([
+      ...(Array.isArray(techStack) ? techStack : []),
+      ...(repoInfo.languages || []),
+      ...(repoInfo.topics || []),
+    ])
+  )
+    .filter(Boolean)
+    .slice(0, 12);
+
+  const system =
+    "You are an expert technical resume writer. Summarize a public GitHub repository into exactly 2 concise, high-impact ATS resume bullet points starting with strong past-tense action verbs. Mention concrete features, architecture, and technologies visible in the repository context. Do not invent fake metrics, percentages, or user counts. Return strict JSON.";
+
+  const prompt = `Target Role: ${targetRole || "Software Engineer"}
+Project Title Hint: ${projectName || repoInfo.name}
+GitHub Repository: ${repoInfo.fullName} (${repoInfo.url})
+Description: ${repoInfo.description || "None provided"}
+Languages / Stack: ${stackHint.join(", ") || repoInfo.primaryLanguage || "Not specified"}
+README Excerpt:
+${repoInfo.readmeExcerpt || "No README available; rely on repository name, description, and languages."}
+
+Return JSON with this exact schema:
+{
+  "suggestedName": "Readable project name",
+  "suggestedTechStack": ["Up to 6 core technologies used in this repository"],
+  "bullets": [
+    "Action-verb resume bullet 1 describing what was built and key architecture/features (14-24 words).",
+    "Action-verb resume bullet 2 describing technical implementation, APIs/UI/database/tooling, or workflow impact (14-24 words)."
+  ]
+}`;
+
+  const result = await generateJson({
+    system,
+    prompt,
+    model,
+    temperature: 0.3,
+    maxTokens: 900,
+  });
+
+  const cleanBullets = sanitizeStringArray(result.data?.bullets, 2).map((b) =>
+    b.replace(/^[•\-*]\s*/, "")
+  );
+
+  return {
+    model: result.model,
+    repo: {
+      fullName: repoInfo.fullName,
+      name: repoInfo.name,
+      url: repoInfo.url,
+      homepage: repoInfo.homepage,
+    },
+    suggestedName: String(result.data?.suggestedName || repoInfo.name || "").trim(),
+    suggestedTechStack: sanitizeStringArray(
+      result.data?.suggestedTechStack?.length ? result.data.suggestedTechStack : stackHint,
+      6
+    ),
+    bullets: cleanBullets,
+  };
+}
+
 module.exports = {
   serializeResumeText,
   extractKeywordsFromJD,
@@ -744,6 +812,7 @@ module.exports = {
   computeBaselineMetrics,
   generateSummary,
   enhanceExperienceBullets,
+  generateProjectBulletsFromGitHub,
   suggestSkills,
   generateFullDraft,
   analyzeJobMatch,

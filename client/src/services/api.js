@@ -89,6 +89,8 @@ export const aiApi = {
   status: () => api.get("/ai/status").then((r) => r.data),
   generateSummary: (payload) => api.post("/ai/summary", payload).then((r) => r.data),
   enhanceBullets: (payload) => api.post("/ai/bullets", payload).then((r) => r.data),
+  generateProjectBullets: (payload) =>
+    api.post("/ai/project-bullets", payload).then((r) => r.data),
   suggestSkills: (payload) => api.post("/ai/skills", payload).then((r) => r.data),
   generateDraft: (payload) => api.post("/ai/draft", payload).then((r) => r.data),
   matchJobDescription: (payload) => api.post("/ai/job-match", payload).then((r) => r.data),
